@@ -105,7 +105,7 @@ def test_choose_model_by_hardware():
     from app.cli import choose_model
     assert choose_model(ram=16, gpu=0) == "gemma4:e4b"
     assert choose_model(ram=8, gpu=8) == "gemma4:e4b"
-    assert choose_model(ram=8, gpu=0) == "gemma3:4b"
+    assert choose_model(ram=8, gpu=0) == "qwen3:4b-instruct"
 
 
 
@@ -191,3 +191,10 @@ def test_inflected_words_count_as_kept():
     src = "We aim to neutralise residual emissions through permanent carbon removals."
     assert ai.check_rewrite(src, "Good to know: we aim to neutralise any residual emissions through permanent carbon removals.", "en", "warm") == []
     assert any("dropped content" in p for p in ai.check_rewrite(src, "We aim to neutralise residual emissions.", "en", "short"))
+
+
+def test_non_latin_characters_are_rejected():
+    src = "Bestandteil Oberstoff: 60 Gewichtsprozent Polyester aus Recycling, Zertifikat GRS-1."
+    assert ai.check_rewrite(src, "Gut zu wissen: Oberstoff: 60 Gewichtsprozent Polyester aus Recycling, Zert之 GRS-1.", "de", "warm") == \
+        ["unexpected characters (not Latin script)"]
+    assert ai.check_rewrite(src, "Gut zu wissen: Der Oberstoff enthält 60 Gewichtsprozent Polyester aus Recycling, Zertifikat GRS-1.", "de", "warm") == []

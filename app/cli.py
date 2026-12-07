@@ -23,8 +23,8 @@ import sys
 from .config import USERDATA_DIR, load_settings, save_api_key, save_settings
 
 # Local model for the only AI task (rewording warmer or shorter), chosen by benchmark (docs/MODEL_CHOICE.md):
-# gemma4:e4b (6.6 GB) normally; gemma3:4b (3.4 GB) on computers with less than 12 GB of memory.
-MAIN, SMALL = "gemma4:e4b", "gemma3:4b"
+# gemma4:e4b (6.6 GB) normally; qwen3:4b-instruct (2.5 GB) on computers with less than 12 GB of memory.
+MAIN, SMALL = "gemma4:e4b", "qwen3:4b-instruct"
 
 
 def ram_gb() -> float:
@@ -69,7 +69,7 @@ def gpu_gb() -> float:
 
 
 def choose_model(ram: float | None = None, gpu: float | None = None) -> str:
-    """gemma4:e4b with 12 GB of memory or a 6 GB graphics card; gemma3:4b below that (RAM unknown -> gemma4:e4b)."""
+    """gemma4:e4b with 12 GB of memory or a 6 GB graphics card; qwen3:4b-instruct below that (unknown -> gemma4:e4b)."""
     ram = ram_gb() if ram is None else ram
     gpu = gpu_gb() if gpu is None else gpu
     if gpu >= 5.5 or ram >= 11.5 or ram == 0:

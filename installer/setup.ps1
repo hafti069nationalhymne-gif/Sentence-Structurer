@@ -106,7 +106,7 @@ function AskFirstRun {
   Write-Host "  Optional AI for tone, translation and explanations:"
   if (-not (OllamaExe)) { Write-Host "  - Ollama, the local AI runtime                            (about 1.5 GB)" }
   Write-Host "  - a language model for warmer or shorter wording: gemma4:e4b (about 6.6 GB),"
-  Write-Host "    or gemma3:4b (about 3.4 GB) on computers with less than 12 GB of memory"
+  Write-Host "    or qwen3:4b-instruct (about 2.5 GB) on computers with less than 12 GB of memory"
   Write-Host "  Or use Ollama Cloud: paste your API key into OLLAMA_API_KEY.txt in this folder and start again."
   Write-Host "  Then nothing is downloaded, but sentences and rule texts are sent to ollama.com."
   Write-Host "  Free disk space here: $disk GB - memory: $ram GB"

@@ -78,7 +78,7 @@ ask_first_run() {
   say "  Optional AI for tone, translation and explanations:"
   have_ollama || say "  - Ollama, the local AI runtime                      (about 1.5 GB)"
   say "  - a language model for warmer or shorter wording: gemma4:e4b (about 6.6 GB),"
-  say "    or gemma3:4b (about 3.4 GB) on computers with less than 12 GB of memory"
+  say "    or qwen3:4b-instruct (about 2.5 GB) on computers with less than 12 GB of memory"
   say "  Or use Ollama Cloud: paste your API key into OLLAMA_API_KEY.txt in this folder and start again."
   say "  Then nothing is downloaded, but sentences and rule texts are sent to ollama.com."
   say "  Free disk space here: ${disk:-?} GB · memory: ${ram:-?} GB"

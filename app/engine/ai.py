@@ -88,9 +88,10 @@ EXAMPLE_FRAMING = {"holding", "show", "contains", "product", "products", "produk
 DROPPABLE = {
     "en": {"contains", "contain", "shown", "based", "assessed", "certified", "calculated", "measured", "stated",
            "which", "there", "their", "these", "those", "about", "levels", "level", "under", "where", "including",
-           "implementation", "following", "statement"},
+           "implementation", "following", "statement", "certificate", "through", "within"},
     "de": {"bestandteil", "enthält", "belegt", "bewertet", "zertifiziert", "berechnet", "gemessen", "angegeben",
-           "wollen", "umsetzungsplan", "folgende", "angabe"},
+           "wollen", "umsetzungsplan", "folgende", "angabe", "einem", "einer", "eines", "einen", "diese", "dieser",
+           "dieses", "diesem", "durch"},
 }
 
 
@@ -113,6 +114,8 @@ def check_rewrite(source: str, output: str, lang: str, tone: str, values: dict[s
     out = (output or "").strip()
     if not out:
         return ["empty answer"]
+    if re.search(r"[^\u0000-\u024F\u2000-\u206F\u20AC\u00B0-\u00BF]", out):
+        return ["unexpected characters (not Latin script)"]
     if sorted(placeholders(source)) != sorted(placeholders(out)):
         p.append("placeholders changed")
     if numbers_in(source) != numbers_in(out):
