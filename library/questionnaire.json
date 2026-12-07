@@ -2434,7 +2434,7 @@
      "label_en": "PPWR method not yet adopted for this packaging",
      "label_de": "PPWR-Methode für diese Verpackung noch nicht erlassen",
      "fill_en": "a design-for-recycling assessment (no PPWR method adopted yet)",
-     "fill_de": "eine Bewertung der Recyclingfähigkeit (noch keine PPWR-Methode erlassen)"
+     "fill_de": "einer Bewertung der Recyclingfähigkeit (noch keine PPWR-Methode erlassen)"
     },
     {
      "id": "collection_data",
@@ -2446,7 +2446,7 @@
      "label_en": "ISO 14021:2026 self-declared claim",
      "label_de": "ISO 14021:2026 (Eigenerklärung)",
      "fill_en": "a self-declared assessment under ISO 14021:2026",
-     "fill_de": "eine Eigenerklärung nach ISO 14021:2026"
+     "fill_de": "einer Eigenerklärung nach ISO 14021:2026"
     }
    ],
    "facts": [

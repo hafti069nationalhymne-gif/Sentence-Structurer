@@ -22,8 +22,9 @@ import sys
 
 from .config import USERDATA_DIR, load_settings, save_api_key, save_settings
 
-# Local models: Qwen 3.5 (verified in the Ollama library on 21 Nov 2026: 2b 2.7 GB, 4b 3.3 GB, 9b 6.6 GB).
-LARGE, SMALL, TINY = "qwen3.5:9b", "qwen3.5:4b", "qwen3.5:2b"
+# Local model for the only AI task (rewording warmer or shorter), chosen by benchmark (docs/MODEL_CHOICE.md):
+# gemma4:e4b (6.6 GB) normally; gemma3:4b (3.4 GB) on computers with less than 12 GB of memory.
+MAIN, SMALL = "gemma4:e4b", "gemma3:4b"
 
 
 def ram_gb() -> float:
@@ -68,13 +69,11 @@ def gpu_gb() -> float:
 
 
 def choose_model(ram: float | None = None, gpu: float | None = None) -> str:
-    """8 GB GPU memory or 32 GB RAM -> qwen3.5:9b; under 8 GB RAM -> qwen3.5:2b; otherwise qwen3.5:4b."""
+    """gemma4:e4b with 12 GB of memory or a 6 GB graphics card; gemma3:4b below that (RAM unknown -> gemma4:e4b)."""
     ram = ram_gb() if ram is None else ram
     gpu = gpu_gb() if gpu is None else gpu
-    if gpu >= 7.5 or ram >= 31.0:
-        return LARGE
-    if 0 < ram < 7.5:
-        return TINY
+    if gpu >= 5.5 or ram >= 11.5 or ram == 0:
+        return MAIN
     return SMALL
 
 

@@ -82,6 +82,18 @@ STRUCTURE_WORDS = {
 }
 
 
+# Framing words of the worked examples that are harmless if a model reuses them.
+EXAMPLE_FRAMING = {"holding", "show", "contains", "product", "products", "produkt", "produkts", "produktes", "ihres", "enthält", "besteht"}
+# Words a rewrite may drop without losing content (verbs of the template frame, fillers).
+DROPPABLE = {
+    "en": {"contains", "contain", "shown", "based", "assessed", "certified", "calculated", "measured", "stated",
+           "which", "there", "their", "these", "those", "about", "levels", "level", "under", "where", "including",
+           "implementation", "following", "statement"},
+    "de": {"bestandteil", "enthält", "belegt", "bewertet", "zertifiziert", "berechnet", "gemessen", "angegeben",
+           "wollen", "umsetzungsplan", "folgende", "angabe"},
+}
+
+
 def _content_words(text: str) -> set[str]:
     return {w for w in _WORDS.findall(norm(strip_placeholders(text))) if len(w) >= 4}
 
@@ -92,7 +104,7 @@ def _example_only_words(lang: str, tone: str, source: str) -> set[str]:
         example = _prompt(f"tone_{tone}_{lang}").split("<data>")[0].split("Original:")[-1]
     except OSError:
         return set()
-    return _content_words(example) - _content_words(source) - STRUCTURE_WORDS[lang]
+    return _content_words(example) - _content_words(source) - STRUCTURE_WORDS[lang] - EXAMPLE_FRAMING
 
 
 def check_rewrite(source: str, output: str, lang: str, tone: str, values: dict[str, str] | None = None) -> list[str]:
@@ -116,7 +128,16 @@ def check_rewrite(source: str, output: str, lang: str, tone: str, values: dict[s
     b, a = _stem_counts(source, STANDARD_STEMS), _stem_counts(out, STANDARD_STEMS)
     if any(a[s] > b[s] for s in a):
         p.append("added a standard, label or certificate")
-    new_words = _content_words(out) - _content_words(source) - STRUCTURE_WORDS[lang]
+    # Every content word of the original must still be there (inflections allowed): a rewrite may not
+    # silently drop a clause such as "through permanent carbon removals" or "depend on local facilities".
+    out_words = _content_words(out)
+    def kept(w: str) -> bool:
+        stem = w[:max(5, len(w) - 3)]
+        return any(o.startswith(stem) or w.startswith(o[:max(5, len(o) - 3)]) for o in out_words)
+    lost = sorted(w for w in _content_words(source) - DROPPABLE[lang] if len(w) >= 5 and not kept(w))
+    if lost:
+        p.append(f"dropped content ({', '.join(lost)})")
+    new_words = out_words - _content_words(source) - STRUCTURE_WORDS[lang] - EXAMPLE_FRAMING
     copied = new_words & _example_only_words(lang, tone, source)
     if copied:
         p.append(f"copied words from the example ({', '.join(sorted(copied))})")
@@ -145,6 +166,8 @@ def rewrite_tone(client: OllamaClient, model: str, sentence: str, lang: str, ton
             protected="\n".join(f"- {p}" for p in protected) or "- (none)", feedback=feedback, sentence=sentence)
         try:
             out = str(client.chat_json(model, _prompt("system"), user, SENTENCE_SCHEMA).get("sentence", "")).strip()
+            if out[:1].islower():
+                out = out[0].upper() + out[1:]
         except OllamaError as e:
             log.append(f"tone: model error: {e}")
             return None, log

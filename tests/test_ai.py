@@ -103,10 +103,9 @@ def test_verify_model_cli(monkeypatch, tmp_path):
 
 def test_choose_model_by_hardware():
     from app.cli import choose_model
-    assert choose_model(ram=64, gpu=0) == "qwen3.5:9b"
-    assert choose_model(ram=16, gpu=8) == "qwen3.5:9b"
-    assert choose_model(ram=16, gpu=0) == "qwen3.5:4b"
-    assert choose_model(ram=6, gpu=0) == "qwen3.5:2b"
+    assert choose_model(ram=16, gpu=0) == "gemma4:e4b"
+    assert choose_model(ram=8, gpu=8) == "gemma4:e4b"
+    assert choose_model(ram=8, gpu=0) == "gemma3:4b"
 
 
 
@@ -176,3 +175,19 @@ def test_german_stems_are_whole_words():
     src = "Der Oberstoff enthält 60 Gewichtsprozent Polyester aus Recycling."
     assert ai.check_rewrite(src, "Gut zu wissen: Der Oberstoff besteht aus 60 Gewichtsprozent Polyester aus Recycling.", "de", "warm") == []
     assert ai.check_rewrite(src, "Gut zu wissen: Der beste Oberstoff enthält 60 Gewichtsprozent Polyester aus Recycling.", "de", "warm")
+
+
+def test_dropped_clause_is_rejected():
+    src = ("The bottle body is designed for material recycling, assessed with a design-for-recycling assessment "
+           "(no PPWR method adopted yet). Collection and recycling depend on local facilities.")
+    bad = "Bottle body: a design-for-recycling assessment (no PPWR method adopted yet)."   # accepted before
+    good = ("Bottle body: designed for material recycling; design-for-recycling assessment (no PPWR method adopted yet). "
+            "Collection and recycling depend on local facilities.")
+    assert any("dropped content" in p for p in ai.check_rewrite(src, bad, "en", "short"))
+    assert ai.check_rewrite(src, good, "en", "short") == []
+
+
+def test_inflected_words_count_as_kept():
+    src = "We aim to neutralise residual emissions through permanent carbon removals."
+    assert ai.check_rewrite(src, "Good to know: we aim to neutralise any residual emissions through permanent carbon removals.", "en", "warm") == []
+    assert any("dropped content" in p for p in ai.check_rewrite(src, "We aim to neutralise residual emissions.", "en", "short"))

@@ -77,7 +77,8 @@ ask_first_run() {
   have_env    || say "  - the app's Python packages                         (about 40 MB)"
   say "  Optional AI for tone, translation and explanations:"
   have_ollama || say "  - Ollama, the local AI runtime                      (about 1.5 GB)"
-  say "  - a Qwen language model: qwen3.5:4b (about 3.3 GB); qwen3.5:9b on strong computers (about 6.6 GB)"
+  say "  - a language model for warmer or shorter wording: gemma4:e4b (about 6.6 GB),"
+  say "    or gemma3:4b (about 3.4 GB) on computers with less than 12 GB of memory"
   say "  Or use Ollama Cloud: paste your API key into OLLAMA_API_KEY.txt in this folder and start again."
   say "  Then nothing is downloaded, but sentences and rule texts are sent to ollama.com."
   say "  Free disk space here: ${disk:-?} GB · memory: ${ram:-?} GB"
@@ -157,7 +158,7 @@ start_ollama() {
 pull_model() {
   local model saved=""
   # A Qwen model sized for this computer; a model chosen earlier is kept if it is already downloaded.
-  model="$("$CC_ROOT/.venv/bin/python" -m app.cli choose-model 2>>"$CC_LOG")" || model="qwen3.5:4b"
+  model="$("$CC_ROOT/.venv/bin/python" -m app.cli choose-model 2>>"$CC_LOG")" || model="gemma4:e4b"
   if [ -f "$CC_USERDATA/settings.json" ]; then
     saved="$(cd "$CC_ROOT" && "$CC_ROOT/.venv/bin/python" -c 'import json;print(json.load(open("userdata/settings.json")).get("chat_model",""))' 2>/dev/null)"
   fi
@@ -200,7 +201,7 @@ setup_cloud() {
     say "  $(grep '^FAIL' "$CC_LOG" | tail -1 | sed 's/^FAIL [^:]*: //')"
     local ans="n"
     if [ -t 0 ]; then
-      say "You can use a local Qwen model instead. It runs on this computer, needs no plan or key,"
+      say "You can use a local model instead. It runs on this computer, needs no plan or key,"
       read -r -p "and downloads about 3-7 GB once. Use the local AI instead? [Y/n] " ans || ans="n"
       [ -n "$ans" ] || ans="y"
     fi

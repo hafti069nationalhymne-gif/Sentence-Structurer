@@ -105,7 +105,8 @@ function AskFirstRun {
   if (-not (HaveEnv)) { Write-Host "  - the app's Python packages                               (about 40 MB)" }
   Write-Host "  Optional AI for tone, translation and explanations:"
   if (-not (OllamaExe)) { Write-Host "  - Ollama, the local AI runtime                            (about 1.5 GB)" }
-  Write-Host "  - a Qwen language model: qwen3.5:4b (about 3.3 GB); qwen3.5:9b on strong computers (about 6.6 GB)"
+  Write-Host "  - a language model for warmer or shorter wording: gemma4:e4b (about 6.6 GB),"
+  Write-Host "    or gemma3:4b (about 3.4 GB) on computers with less than 12 GB of memory"
   Write-Host "  Or use Ollama Cloud: paste your API key into OLLAMA_API_KEY.txt in this folder and start again."
   Write-Host "  Then nothing is downloaded, but sentences and rule texts are sent to ollama.com."
   Write-Host "  Free disk space here: $disk GB - memory: $ram GB"
@@ -188,7 +189,7 @@ function PullModel {
   Push-Location $Root
   $model = (& $script:Py -m app.cli choose-model) 2>$null
   Pop-Location
-  if (-not $model) { $model = "qwen3.5:4b" }
+  if (-not $model) { $model = "gemma4:e4b" }
   $model = "$model".Trim()
   $settings = Join-Path $UserData "settings.json"
   if (Test-Path $settings) { try { $s = Get-Content $settings -Raw | ConvertFrom-Json; if ($s.chat_model -and (ModelPresent $s.chat_model)) { $model = $s.chat_model } } catch {} }
@@ -305,7 +306,7 @@ function SetupCloud {
       Say "Ollama Cloud did not answer correctly:"
       $why = Select-String -Path $Log -Pattern "^FAIL " | Select-Object -Last 1
       if ($why) { Say ("  " + ($why.Line -replace "^FAIL [^:]*: ", "")) }
-      Write-Host "You can use a local Qwen model instead. It runs on this computer, needs no plan or key,"
+      Write-Host "You can use a local model instead. It runs on this computer, needs no plan or key,"
       $a = Read-Host "and downloads about 3-7 GB once. Use the local AI instead? [Y/n]"
       if ($a -eq "" -or $a -match "^(y|yes|j|ja)$") {
         Set-Content -Path $ChoiceFile -Value "ai" -Encoding ASCII

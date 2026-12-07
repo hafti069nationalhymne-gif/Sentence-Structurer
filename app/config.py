@@ -26,8 +26,8 @@ class Settings:
     port: int = 0
     ollama_enabled: bool = True
     ollama_url: str = "http://127.0.0.1:11434"
-    chat_model: str = "qwen3.5:4b"
-    chat_model_large: str = "qwen3.5:9b"
+    chat_model: str = "gemma4:e4b"
+    chat_model_large: str = "gemma4:e4b"
     ollama_timeout_s: float = 180.0  # the first call loads the model into memory, which can be slow
     ai_source: str = "local"          # "local" (Ollama on this computer) or "cloud" (Ollama Cloud with an API key)
     cloud_url: str = CLOUD_URL
