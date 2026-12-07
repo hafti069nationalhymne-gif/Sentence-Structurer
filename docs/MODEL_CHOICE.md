@@ -1,102 +1,103 @@
-# Model choice
+# Model choice for the local AI
 
-The local model has a narrow job: rewrite one short sentence in another tone, translate it into German, and write a
-two-sentence explanation from supplied rule text. Every output is checked in code (numbers, placeholders, protected
-phrases, new claim words, "Don't say", all sentence checks, cited `chunk_id`s) and discarded if it fails. The app is
-complete without it. A small instruction-following model with JSON Schema output is therefore enough.
+## What the AI does
+
+The AI has one job: when the user chooses **Tone: Warm** or **Tone: Short**, it rewords one finished proof sentence.
+It never selects sentences, never touches the rules, facts or legal sources, never translates and never writes the
+"Why it fits" text. With **Tone: Factual** it is not called at all.
+
+Every rewrite is checked in code (`app/engine/ai.py`, `check_rewrite`) and discarded if it
+
+- changes or drops a number, unit or placeholder such as `[X]`;
+- drops a protected phrase (legal reference, scope or qualifier such as "not included", "Separate statement",
+  a filled-in fact such as the part, scheme or certificate number);
+- drops content: every content word of the original must still be there (catches lost clauses such as
+  "depend on local facilities" or "through permanent carbon removals");
+- adds environmental wording ("sustainable", "green", "better" …), a standard, label or certificate;
+- copies wording from the prompt's example, contains non-Latin characters, or breaks a "Don't say" rule;
+- is not shorter (Short), adds new words (Short), or is unchanged (Warm).
+
+The model gets one retry with the reasons; after that the template wording is kept and the proof says why.
 
 ## Decision
 
-| Hardware (detected by `python -m app.cli choose-model`) | Model |
-|---|---|
-| 16 GB of GPU memory, or 32 GB of RAM (also Apple silicon unified memory) | `gpt-oss:20b` |
-| Anything less | `qwen3.5:4b` (default in `config.toml`) |
-
-**Default: `qwen3.5:4b`.** Reasons: it is the smallest candidate in the brief, the task needs no long reasoning, and
-it fits laptops with 8–16 GB of RAM, which is what focus-group participants are likely to bring. The larger
-`gpt-oss:20b` is chosen automatically only where it runs comfortably; it is likely to translate more idiomatically.
-
-The model stays changeable: `config.toml` (`chat_model`, `chat_model_large`) and the Settings panel (stored in
-`userdata/settings.json`). Calls use `POST /api/chat` with `stream: false`, a JSON Schema in `format`,
-`options: {temperature: 0, seed: 42}` and `think: false` (the client retries without `think` if a server rejects it).
-
-## Verification status — please read
-
-The brief asks to check that a model exists in the Ollama library and passes a JSON Schema test before pinning it.
-**This could not be done in the build environment:** `ollama.com` and the Ollama registry were not reachable from it
-(DNS failure), and there is no GPU. So neither tag was verified here, and no real model was run.
-
-To make up for this, verification happens on the target computer, every time a model is set up:
-
-1. The launcher pulls the chosen tag. If the tag does not exist in the library, the pull fails and the app switches to
-   template mode with a one-line message.
-2. `python -m app.cli verify-model <tag>` sends a JSON Schema request (`{"sentence": string, "count": integer}`)
-   and checks the types of the answer. If it fails, the AI is switched off and template mode is used.
-
-All AI code paths were tested against a fake Ollama server (`tests/fake_ollama.py`): accepted rewrites, rejected
-rewrites (added number, changed number, dropped placeholder, added "sustainable", added certificate), one retry then
-fallback, invalid citations, English "translations", Ollama missing and model missing.
-
-If `qwen3.5:4b` turns out not to exist on the day of installation, set another small model with JSON Schema support
-(for example a current Qwen or Llama tag) in Settings; the checks and fallbacks stay the same.
-
-## Ollama Cloud mode (no download)
-
-Paste the key into `OLLAMA_API_KEY.txt` in the ClaimComposer folder (the launcher then uses the cloud without asking),
-set `source = "cloud"` in `config.toml`, or switch in Settings > AI.
-Calls go to `https://ollama.com/api/chat` with `Authorization: Bearer <key>`; the URL is fixed in code so the key can
-only ever be sent to Ollama Cloud. The key comes from the `OLLAMA_API_KEY` environment variable, `OLLAMA_API_KEY.txt`, or a key saved in Settings
-(`userdata/ollama_api_key.txt`, permissions 600), and it is never returned by the API, written to `settings.json`, exported
-or included in a release zip.
-
-**Default cloud model: `gpt-oss:20b`.** Checked against the live Ollama Cloud model list on 21 November 2026: the
-list contained `gpt-oss:20b` and `gpt-oss:120b`, but not `qwen3.5:4b`, so the local default is not used in the
-cloud. The chat and JSON Schema test could not be completed: the account used for the check answered every chat
-call with `402 Payment Required` ("Add usage credits or subscribe"). The app handles this case: it shows the
-reason, stops calling the AI for that ticket and returns the template results. Once the account has credits,
-`uv run python -m app.cli verify-model` runs the JSON Schema test.
-
-### Automatic choice of the cloud model (`cloud_model = "auto"`, the default)
-
-The cloud model is chosen from the models the API key can use, by fit for this app (short rewrites, German
-translation, strict JSON, speed). `app/model_pick.py` ranks them:
-
-| Rank | Models | Why |
+| Computer (detected by `python -m app.cli choose-model`) | Model | Download |
 |---|---|---|
-| 1 | Qwen (not coder or vision) | Instruction following, strong German, reliable JSON; preferred by the project |
-| 2 | Mistral | Very good German, reliable JSON |
-| 3 | Gemma | Multilingual, mid-size |
-| 4 | `gpt-oss:20b` | Small general model with dependable JSON |
-| 5 | "flash" variants | Fast general models |
-| 6 | Other large general models | Work, but slower than one sentence needs |
-| – | Code, vision, OCR, embedding models | Excluded |
+| 12 GB of memory or more, or a graphics card with 6 GB | **`gemma4:e4b`** | 6.6 GB |
+| less than 12 GB of memory | `qwen3:4b-instruct` | 2.5 GB |
 
-Smaller models win ties. At setup, `python -m app.cli pick-cloud-model` runs the JSON Schema test on the best-ranked
-models in order and saves the first that passes. If the account itself is the problem (no credits, rejected key,
-usage limit) it stops after one request and keeps the best-ranked model for later. At runtime, "auto" without a saved
-choice resolves to the best-ranked model in the key's list.
+The model can be changed in Settings or `chat_model` in `config.toml`. Calls use `POST /api/chat` with
+`stream: false`, a JSON Schema in `format`, `temperature: 0`, `seed: 42`, `think: false`, `num_ctx: 4096`,
+`num_predict: 300` and `keep_alive: 30m` (the server also loads the model when it starts).
 
-With the key used for testing (21 November 2026) the list held no Qwen model, so the ranking starts with
-`mistral-large-4`, then `gemma4:31b`, then `gpt-oss:20b`. A Qwen model is chosen automatically as soon as the key
-offers one. To force a model, set it in Settings > AI or `cloud_model` in `config.toml`.
+## Why `gemma4:e4b`
 
-## Update: local Qwen model, tested for real (21 November 2026)
+Tested on 21 November and 7 December 2026 with Ollama 0.40.17 on a 4-core CPU without a graphics card, using
+`scripts/benchmark_tone.py`: real proofs from the engine (recycled content on a textile label, packaging
+recyclability, a company net-zero target), each in English and German, each reworded Warm and Short, with the app's
+own prompts and checks.
 
-Ollama Cloud needs a paid plan for chat calls, so the recommended setup is the **local** model again, now a Qwen
-model chosen by hardware (tags verified on ollama.com/library/qwen3.5):
+**First round, six candidates** (all available in the Ollama library):
 
-| Computer | Model | Download |
-|---|---|---|
-| 8 GB graphics memory or 32 GB RAM | `qwen3.5:9b` | 6.6 GB |
-| normal (8–31 GB RAM) | `qwen3.5:4b` (default) | 3.3 GB |
-| under 8 GB RAM | `qwen3.5:2b` | 2.7 GB |
+| Model | Accepted (of 12) | First try | German (of 6) | Median per rewrite |
+|---|---|---|---|---|
+| `gemma4:e4b` | **10** | 6 | **5** | 18.1 s |
+| `qwen3.5:4b` | 9 | 4 | 4 | 23.2 s |
+| `qwen3:4b-instruct` | 9 | 7 | 4 | 12.4 s |
+| `gemma3:4b` | 7 | 3 | 4 | 21.9 s |
+| `llama3.2:3b` | 6 | 2 | 1 | 14.8 s |
+| `ministral-3:3b` | 4 | 2 | 2 | 15.5 s |
 
-**Real test** with Ollama 0.40.17 and `qwen3.5:4b` on a 4-core CPU without a GPU:
-- JSON Schema test passed (7 s); `think: false` was accepted.
-- Tone and "Why it fits" outputs were accepted after the code checks; some were rejected and retried as designed
-  (e.g. an explanation that added numbers).
-- One rewrite dropped "Separate statement:" (needed for rule TX02). That phrase is now protected in both languages.
-- The model's German translations were worse than the prepared German drafts, so AI translation now runs only where
-  no German text exists (`translate_unreviewed = false` in `config.toml` restores the brief's behaviour).
-- A full ticket with AI took 60–100 s on that CPU. The app therefore shows the template proofs at once (about 0.5 s)
-  and the AI polishes one proof after another in the background ("AI polishing…").
+Reading the outputs mattered as much as the numbers:
+
+- `qwen3.5:4b` changed the meaning once and still passed the checks at that time: "we aim to cut emissions"
+  became "we aim to cut **your** Scope 1, 2 and 3 emissions".
+- `qwen3:4b-instruct` wrote a Chinese character into a German word ("Zert之") and turned "2020" into "020"
+  (both rejected); one accepted Short version had dropped "designed for material recycling" and the qualifier
+  "Collection and recycling depend on local facilities". This led to the content check above.
+- `gemma3:4b` could not make long sentences warmer at all ("unchanged") and dropped the scheme name in Short.
+- `llama3.2:3b` and `ministral-3:3b` were weak in German and copied the prompt's example into other products.
+
+**Final round with all checks in place:**
+
+| Model | Accepted (of 12) | First try | German (of 6) | Median per rewrite | Warm: reworded beyond the lead-in |
+|---|---|---|---|---|---|
+| **`gemma4:e4b`** | 9 | 6 | 5 | 13.5 s | **22 %** (10–40 %) |
+| `qwen3:4b-instruct` | 10 | 8 | 6 | 13.4 s | 4 % (often 0 %) |
+
+The last column decides it. For "Warm", `qwen3:4b-instruct` mostly put "Good to know:" in front of an unchanged
+sentence, so the tone barely changed (which looks to a user as if the AI did nothing). `gemma4:e4b` really rewrites
+in a warmer, direct voice and keeps every fact, for example:
+
+> Original: The bottle body is designed for material recycling, assessed with a design-for-recycling assessment
+> (no PPWR method adopted yet). Collection and recycling depend on local facilities.
+>
+> gemma4:e4b, Warm: Here is what we want you to know: we designed the bottle body for material recycling, which we
+> assessed with a design-for-recycling assessment (no PPWR method adopted yet); remember that collection and
+> recycling depend on your local facilities.
+
+> Original: Net-zero target for Scope 1, 2 and 3 emissions by 2040: we aim to cut emissions by 90 % from 2020 levels,
+> with an interim target of 50 % by 2030, and to neutralise residual emissions through permanent carbon removals. …
+>
+> gemma4:e4b, Warm: Here is what we are doing: we aim to cut our Scope 1, 2 and 3 emissions by 90 % from 2020 levels
+> by 2040, with an interim target of 50 % by 2030, and we will neutralise residual emissions through permanent carbon
+> removals. …
+
+It is also the strongest in German among the candidates and needs no "thinking" overhead. Its cost is size: 6.6 GB on
+disk and about 8 GB of memory while running, which is why computers with less than 12 GB of memory get
+`qwen3:4b-instruct`: accurate and fast, good at Short, but its Warm versions are mild.
+
+Rejected rewrites are expected and harmless: about one in four proofs keeps the template wording, mostly for long
+sentences where a Short version would have to drop content. The proof then shows "Template wording kept" with the reason.
+
+## Checking it on your computer
+
+- **Settings > Test the AI** rewords a sample sentence and shows the model, the time and the result, or the reason it
+  failed (Ollama not running, model missing, or the rewrite rejected and why).
+- `uv run python scripts/benchmark_tone.py gemma4:e4b` repeats the benchmark (needs Ollama with the model pulled).
+- On a CPU without a graphics card a rewrite takes about 8–40 s; the proofs appear at once and are reworded one by one.
+
+## Not used: Ollama Cloud
+
+An Ollama Cloud mode exists (`OLLAMA_API_KEY.txt`), but cloud chat calls need a paid Ollama plan, so the
+recommended setup is the local model above.

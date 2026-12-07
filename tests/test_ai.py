@@ -198,3 +198,15 @@ def test_non_latin_characters_are_rejected():
     assert ai.check_rewrite(src, "Gut zu wissen: Oberstoff: 60 Gewichtsprozent Polyester aus Recycling, Zert之 GRS-1.", "de", "warm") == \
         ["unexpected characters (not Latin script)"]
     assert ai.check_rewrite(src, "Gut zu wissen: Der Oberstoff enthält 60 Gewichtsprozent Polyester aus Recycling, Zertifikat GRS-1.", "de", "warm") == []
+
+
+def test_fixed_label_is_kept_and_not_sent():
+    seen = []
+    def responder(kind, user, body):
+        seen.append(data_block(user))
+        return {"sentence": "Good to know: " + data_block(user)}
+    with FakeOllama(responder) as f:
+        src = "Separate statement: 60 % of the polyester in the outer fabric is recycled fibre."
+        out, _ = ai.rewrite_tone(OllamaClient(f.url), "qwen3.5:4b", src, "en", "warm", {"X": "60"})
+    assert out == "Separate statement: Good to know: 60 % of the polyester in the outer fabric is recycled fibre."
+    assert seen and not seen[0].startswith("Separate statement")

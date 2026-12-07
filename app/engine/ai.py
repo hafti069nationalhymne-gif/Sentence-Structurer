@@ -42,6 +42,9 @@ QUALIFIERS = {
            "unabhängige überprüfung", "gesonderte angabe", "nicht"],
 }
 TONES = ("warm", "short")
+# Labels that rules require at the start of a sentence (e.g. TX02: information shown separately from the fibre
+# composition). They are kept exactly and never sent to the model.
+FIXED_LABEL = re.compile(r"^(Separate statement|Gesonderte Angabe|Composition|Zusammensetzung|Ingredients|Zutaten)\s*:\s*")
 
 
 def _prompt(name: str) -> str:
@@ -162,6 +165,12 @@ def rewrite_tone(client: OllamaClient, model: str, sentence: str, lang: str, ton
     if tone not in TONES:
         return None, []
     log: list[str] = []
+    m = FIXED_LABEL.match(sentence)
+    if m:
+        label, body = m.group(0).strip(), sentence[m.end():]
+        out, log = rewrite_tone(client, model, body, lang, tone, values,
+                                (lambda o: extra_check(f"{label} {o}")) if extra_check else None)
+        return (f"{label} {out}" if out else None), log
     protected = protected_phrases(sentence, lang, values)
     feedback = ""
     for attempt in (1, 2):
