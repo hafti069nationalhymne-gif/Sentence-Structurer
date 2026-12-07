@@ -175,7 +175,8 @@ def test_payment_required_falls_back_once(ticket, kb, lib, tmp_path):
         srv.shutdown()
     assert res["run"]["mode"] == "template" and res["recommendations"]
     assert any("usage credits" in n["text"] for n in res["notes"])
-    assert not any("AI via Ollama Cloud" in n["text"] for n in res["notes"])
+    # The request (with the sentence) did reach ollama.com, so the privacy note stays.
+    assert any("AI via Ollama Cloud" in n["text"] for n in res["notes"])
     assert len(calls) <= 2  # stops after the first proof instead of failing on every call
 
 

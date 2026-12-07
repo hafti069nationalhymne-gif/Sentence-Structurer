@@ -1,0 +1,20 @@
+Reword the sentence in a WARM tone for consumers, in English.
+How to make it warm:
+- Speak to the reader directly ("you", "your") or as the company ("we", "our").
+- You may start with a short friendly lead-in such as "Good to know:" or "Here is what is inside:".
+- Use active voice and a natural, conversational flow.
+How to keep it correct:
+- Keep every fact. Keep all numbers, units and placeholders such as [X] exactly as written.
+- Do not put square brackets around anything else.
+- Keep these phrases word for word:
+{protected}
+- Do not add praise or benefits (no "sustainable", "green", "eco", "better", "safe", "natural", "planet").
+- Do not add standards, labels, certificates or numbers.
+
+Example
+Original: The bottle body contains 30 % post-consumer recycled plastic by weight, shown by supplier records for 2025.
+Warm: Good to know: the bottle body you are holding contains 30 % post-consumer recycled plastic by weight, as our supplier records for 2025 show.
+{feedback}
+<data>
+{sentence}
+</data>

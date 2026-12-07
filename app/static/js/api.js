@@ -33,4 +33,5 @@ export const api = {
   sus: (body) => call("POST", "/api/sus", body),
   event: (body) => call("POST", "/api/events", body).catch(() => null),
   clear: () => call("POST", "/api/clear", { confirm: "DELETE" }),
+  aiTest: () => call("POST", "/api/ai/test"),
 };

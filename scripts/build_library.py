@@ -6,8 +6,8 @@ Usage (from the project folder):
     uv run python scripts/build_library.py approve library/REVIEW.csv   # import reviewer approvals
 
 `build` writes library/topic_rules.json, library/dont_say.jsonl, library/COVERAGE.md and
-library/REVIEW.csv, fills missing German texts with the local model if it is available
-(marked de_reviewed=false), and exits with status 1 if any hard check fails.
+library/REVIEW.csv, reports templates without German text, and exits with status 1 if any hard
+check fails.
 """
 from __future__ import annotations
 
@@ -130,32 +130,11 @@ def build_dont_say(kb, curation, trigger_de, lifts) -> list[dict]:
 
 # ---------------------------------------------------------------------------- German drafts
 def fill_german(templates_path: Path, lib) -> int:
-    """Translate empty text_de with the local model, if available. Results are marked de_reviewed=false."""
-    missing = [t for t in lib.templates.values() if not t.text_de]
-    if not missing:
-        return 0
-    settings = load_settings()
-    from app.ollama_client import make_client
-    from app.engine.ai import translate_checked
-
-    client = make_client(settings)
-    st = client.status(settings.active_model)
-    if not (st.available and st.model_present):
-        print(f"German drafts: {len(missing)} templates have no German text and no local model is available ({st.message}).")
-        return 0
-    rows = read_jsonl(templates_path)
-    done = 0
-    for row in rows:
-        if row.get("text_de"):
-            continue
-        t = lib.templates[row["template_id"]]
-        de = translate_checked(client, settings.active_model, t.text_en, t)
-        if de:
-            row["text_de"], row["de_reviewed"] = de, False
-            done += 1
-    templates_path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
-    print(f"German drafts: translated {done} of {len(missing)} with {settings.active_model}")
-    return done
+    """German texts are written and reviewed by people (the AI only rewords tone). Report any that are missing."""
+    missing = [t.template_id for t in lib.templates.values() if not t.text_de]
+    if missing:
+        print(f"German texts missing for {len(missing)} templates: {', '.join(missing)}. Add text_de by hand.")
+    return 0
 
 
 # ---------------------------------------------------------------------------- reports

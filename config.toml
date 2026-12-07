@@ -8,7 +8,7 @@ host = "127.0.0.1"
 port = 0
 
 [ollama]
-# Optional AI for tone, translation and short explanations.
+# Optional local AI. Its only job: reword a finished sentence warmer or shorter (Tone: Warm / Short).
 enabled = true
 # "local": Ollama on this computer (the model is downloaded once).
 # "cloud": Ollama Cloud at https://ollama.com with an API key (nothing is downloaded).
@@ -21,10 +21,7 @@ url = "http://127.0.0.1:11434"
 # Local Qwen model, chosen by hardware during setup (2b / 4b / 9b); see docs/MODEL_CHOICE.md.
 chat_model = "qwen3.5:4b"
 chat_model_large = "qwen3.5:9b"
-# Let the AI re-translate German drafts that nobody has reviewed yet. Off: in tests the prepared German
-# drafts read better than the small model's translations. Empty German texts are always translated.
-translate_unreviewed = false
-timeout_s = 90
+timeout_s = 180
 
 [app]
 review_mode = false

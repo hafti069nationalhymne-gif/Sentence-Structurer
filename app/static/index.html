@@ -80,7 +80,7 @@
     <form class="settings" id="settings-form">
       <fieldset>
         <legend>AI (optional)</legend>
-        <label class="check"><input type="checkbox" name="ollama_enabled"> Use AI for tone, translation and explanations</label>
+        <label class="check"><input type="checkbox" name="ollama_enabled"> Use the local AI to reword proofs warmer or shorter (Tone: Warm / Short)</label>
         <div class="row" role="radiogroup" aria-label="Where the AI runs">
           <label class="check"><input type="radio" name="ai_source" value="local"> On this computer (Ollama)</label>
           <label class="check"><input type="radio" name="ai_source" value="cloud"> Ollama Cloud (API key, no download)</label>
@@ -102,6 +102,8 @@
         </div>
         <p class="hint" id="cloud-note">With Ollama Cloud, the sentences and the rule texts are sent to ollama.com. Reviewer comments and your other answers are never sent. The key is stored only on this computer.</p>
         <p class="hint" id="ai-hint"></p>
+        <div class="row"><button type="button" class="btn btn--small" id="btn-ai-test">Test the AI</button></div>
+        <p class="hint" id="ai-test-result" role="status"></p>
       </fieldset>
       <fieldset>
         <legend>Evaluation</legend>

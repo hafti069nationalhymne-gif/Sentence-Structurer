@@ -82,7 +82,8 @@ async function compose() {
   renderSetting();
   try {
     // The template result comes back at once; the local AI then polishes each proof in turn.
-    const aiOn = state.status && state.status.mode === "ai";
+    // The AI only rewords warmer or shorter; with "Factual" it is not used at all.
+    const aiOn = state.status && state.status.mode === "ai" && ["warm", "short"].includes(state.answers.tone);
     const res = await api.recommend(cleanAnswers(), state.sessionId, !aiOn);
     state.result = res;
     state.ticketId = res.ticket_id;
@@ -217,6 +218,14 @@ function wire() {
       toast(value ? "Key saved on this computer." : "Key removed.");
     } catch (err) { toast(err.message); }
   };
+  $("#btn-ai-test").addEventListener("click", async () => {
+    const out = $("#ai-test-result");
+    out.textContent = "Asking the local AI to reword a sample sentence … (the first time can take a minute)";
+    try {
+      const r = await api.aiTest();
+      out.textContent = r.ok ? `${r.message}  Before: “${r.input}”  After: “${r.output}”` : r.message;
+    } catch (e) { out.textContent = `The test could not run: ${e.message}`; }
+  });
   $("#btn-key-save").addEventListener("click", () => { const v = $("#api-key").value.trim(); if (v) saveKey(v); });
   $("#btn-key-remove").addEventListener("click", () => saveKey(""));
 

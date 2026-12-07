@@ -88,6 +88,9 @@ def create_app(userdata: Path | None = None, ollama_transport=None) -> FastAPI:
         answers = body.answers.model_dump(exclude_none=True)
         s = state["settings"]
         res = recommend(answers, kb, lib, s, client() if (body.use_ai and s.ollama_enabled) else None, use_ai=body.use_ai)
+        for line in res.get("log", []):
+            if line.startswith("tone"):
+                log.info("AI %s: %s", s.active_model, line)
         if body.save:
             res["ticket_id"] = store.save_ticket(answers, res, body.session_id)
         return res
@@ -99,8 +102,37 @@ def create_app(userdata: Path | None = None, ollama_transport=None) -> FastAPI:
     @app.post("/api/adjust")
     def do_adjust(body: RevalidateRequest):
         s = state["settings"]
-        return adjust_one(body.answers.model_dump(exclude_none=True), body.template_id, body.values, kb, lib, s,
-                          client() if s.ollama_enabled else None)
+        res = adjust_one(body.answers.model_dump(exclude_none=True), body.template_id, body.values, kb, lib, s,
+                         client() if s.ollama_enabled else None)
+        for line in res.get("log", []):
+            log.info("AI %s %s: %s", s.active_model, body.template_id, line)
+        return res
+
+    @app.post("/api/ai/test")
+    def ai_test():
+        """One real warm rewrite of a sample sentence, to show whether the local AI works and why not."""
+        import time as _time
+        from .engine import ai as _ai
+
+        s = state["settings"]
+        sample = "The outer fabric contains 60 % recycled polyester by weight, certified to Global Recycled Standard, certificate GRS-2025-0042."
+        if not s.ollama_enabled:
+            return {"ok": False, "model": s.active_model, "message": "The AI is switched off in Settings."}
+        c = client()
+        st = c.status(s.active_model)
+        if not (st.available and st.model_present):
+            return {"ok": False, "model": s.active_model, "message": st.message, "models": st.models}
+        t0 = _time.perf_counter()
+        out, alog = _ai.rewrite_tone(c, s.active_model, sample, "en", "warm",
+                                     {"part": "outer fabric", "scheme": "Global Recycled Standard", "id": "GRS-2025-0042"})
+        secs = round(_time.perf_counter() - t0, 1)
+        for line in alog:
+            log.info("AI test %s: %s", s.active_model, line)
+        if out:
+            return {"ok": True, "model": s.active_model, "seconds": secs, "input": sample, "output": out,
+                    "message": f"The AI works: {s.active_model} answered in {secs} s."}
+        return {"ok": False, "model": s.active_model, "seconds": secs, "input": sample,
+                "message": f"The model answered, but its rewrite was not usable: {alog[-1] if alog else 'no answer'}"}
 
     @app.get("/api/sources/{rule_id}")
     def sources(rule_id: str):
@@ -209,6 +241,7 @@ def create_app(userdata: Path | None = None, ollama_transport=None) -> FastAPI:
 
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
     app.state.store = store
+    app.state.client = client
     app.state.settings = state
     return app
 
@@ -244,7 +277,12 @@ def main(argv: list[str] | None = None) -> int:
     print(f"ClaimComposer is running at {url}  (close this window to stop it)", flush=True)
     if args.open:
         threading.Timer(1.2, lambda: open_app_window(url)).start()
-    uvicorn.run(create_app(), host=BIND_HOST, port=port, log_level="warning")
+    app = create_app()
+    s0 = app.state.settings["settings"]
+    if s0.ollama_enabled and not s0.cloud:
+        # Load the local model in the background so the first rewrite does not wait for it.
+        threading.Thread(target=lambda: app.state.client().warm_up(s0.active_model), daemon=True).start()
+    uvicorn.run(app, host=BIND_HOST, port=port, log_level="warning")
     return 0
 
 

@@ -1,0 +1,18 @@
+Reword the sentence to be SHORT, in English: as few words as possible, clearly shorter than the original.
+How to make it short:
+- Remove filler words and repetition. A compact "Part: fact" form is fine.
+- Brackets or commas may replace "shown by", "as stated in" and similar.
+How to keep it correct:
+- Keep every fact. Keep all numbers, units and placeholders such as [X] exactly as written.
+- Do not put square brackets around anything else.
+- Keep these phrases word for word:
+{protected}
+- Do not add praise, benefits, standards, labels, certificates or numbers.
+
+Example
+Original: The bottle body contains 30 % post-consumer recycled plastic by weight, shown by supplier records for 2025.
+Short: Bottle body: 30 % post-consumer recycled plastic by weight (supplier records, 2025).
+{feedback}
+<data>
+{sentence}
+</data>

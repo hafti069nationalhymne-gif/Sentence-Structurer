@@ -108,13 +108,29 @@ class OllamaClient:
         except (httpx.HTTPError, ValueError) as e:
             raise OllamaError(f"Pull failed: {e}") from e
 
+    def warm_up(self, model: str) -> None:
+        """Load the model into memory (a chat call without messages), so the first rewrite is not slow."""
+        try:
+            with self._client(timeout=max(self.timeout, 300)) as c:
+                c.post("/api/chat", json={"model": model, "messages": [], "keep_alive": "30m"})
+        except httpx.HTTPError:
+            pass
+
+    def unload(self, model: str) -> None:
+        try:
+            with self._client(timeout=30) as c:
+                c.post("/api/chat", json={"model": model, "messages": [], "keep_alive": 0})
+        except httpx.HTTPError:
+            pass
+
     def chat_json(self, model: str, system: str, user: str, schema: dict[str, Any]) -> dict:
         """One non-streaming chat call constrained by a JSON Schema. Returns the parsed object."""
         body: dict[str, Any] = {
             "model": model,
             "stream": False,
             "format": schema,
-            "options": {"temperature": 0, "seed": 42},
+            "options": {"temperature": 0, "seed": 42, "num_ctx": 4096, "num_predict": 300},
+            "keep_alive": "30m",  # keep the model in memory between proofs
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
         }
         if self._think_supported is not False:

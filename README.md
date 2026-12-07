@@ -19,10 +19,12 @@ unless you choose the optional Ollama Cloud mode described below.
 
 The first time, a window lists what it will download and asks once:
 
-- **Install with AI** (recommended for AI): installs Ollama and a local Qwen model sized for your computer
-  (qwen3.5:4b, about 3.3 GB; 9b on strong computers). No account, plan or key is needed, and it works offline.
-  The AI only rewrites the tone, translates and writes short explanations; every AI answer is checked and thrown
-  away if it fails. The proofs appear at once; the AI then polishes them one by one.
+- **Install with AI** (recommended for AI): installs Ollama and a small local language model (a few GB, once).
+  No account, plan or key is needed, and it works offline. The AI has exactly one job: when you choose
+  **Tone: Warm** or **Tone: Short**, it rewords the finished sentence warmer or shorter. It never chooses sentences,
+  never changes facts and never translates; every rewrite is checked in code and thrown away if it changes a number,
+  a placeholder, a qualifier or adds a claim. The proofs appear at once; the AI then rewords them one by one.
+  **Settings > Test the AI** shows whether the AI works on your computer, and why not.
 - **Template mode only**: nothing extra. All recommendations work fully without AI.
 
 - **Use Ollama Cloud with an API key** (nothing is downloaded, but Ollama requires a paid plan for this): before starting, open **`OLLAMA_API_KEY.txt`** in

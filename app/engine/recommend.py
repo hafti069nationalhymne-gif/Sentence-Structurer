@@ -212,61 +212,26 @@ def ai_available(settings: Settings, client: OllamaClient | None) -> tuple[bool,
     return True, None
 
 
-def apply_ai(rec: dict, b: Built, ctx: Context, lib: Library, kb: Knowledge, client: OllamaClient, model: str,
-             translate_unreviewed: bool = False) -> list[str]:
-    alog: list[str] = []
+def apply_ai(rec: dict, b: Built, ctx: Context, lib: Library, kb: Knowledge, client: OllamaClient, model: str) -> list[str]:
+    """The only AI step: reword the main sentence warmer or shorter. Mandatory statements stay verbatim."""
+    if ctx.tone not in ai.TONES:
+        return []
     t = b.match.template
-    main_seg = b.segments[0]
     tail = " ".join(s.text for s in b.segments[1:])
     lang = rec["language"]
 
-    def recheck(text: str, L: str) -> list[str]:
-        segs = [Segment(text, t)] + b.segments[1:]
-        if L != lang:
-            return []
-        return check_segments(segs, L, ctx, lib, kb, b.values)
+    def recheck(text: str) -> list[str]:
+        return check_segments([Segment(text, t)] + b.segments[1:], lang, ctx, lib, kb, b.values)
 
-    # translation: German requested and the German template text is missing or unreviewed
-    if ctx.language == "de" and (not t.text_de or (translate_unreviewed and not t.de_reviewed)):
-        en_main = fill_text(t.text_en, slot_values(t, ctx, lib, "en"))
-        de_values = slot_values(t, ctx, lib, "de")
-
-        def extra_de(out):
-            segs = [Segment(out, t)] + ([Segment(s.text, s.template) for s in b.segments[1:]] if lang == "de" else [])
-            return check_segments(segs, "de", ctx, lib, kb, de_values)
-
-        out = ai.translate_checked(client, model, en_main, t, slot_values(t, ctx, lib, "en"), de_values, extra_de, alog)
-        if out:
-            if lang != "de":
-                tail_de = " ".join(fill_text(a.text("de"), slot_values(a, ctx, lib, "de")) for a in b.appended)
-                tail = tail_de
-                lang = rec["language"] = "de"
-                rec["status_line"] = STATUS_LINE["de"]
-            main_seg = Segment(out, t)
-            rec["sentence"] = (out + " " + tail).strip()
-            rec["ai_adjusted"] = True
-            rec["ai_parts"].append("translation")
-            rec["german_unreviewed"] = True
-            rec["tags"] = [GERMAN_TAG]
-    # tone
-    if ctx.tone != "factual":
-        out, l2 = ai.rewrite_tone(client, model, main_seg.text, lang, ctx.tone, b.values, lambda o: recheck(o, lang))
-        alog += l2
-        if out:
-            rec["sentence"] = (out + " " + tail).strip()
-            rec["ai_adjusted"] = True
-            rec["ai_parts"].append("tone")
-    # why it fits
-    rules = [{"rule_id": r, "requirement": kb.rules[r].requirement} for r in rec["rule_ids"][:3]]
-    passages = [p for p in rec["regulations"] if p["rule_id"] in {r["rule_id"] for r in rules}]
-    if passages:
-        why, cited = ai.explain_fit(client, model, rec["sentence"], rules, passages, alog)
-        if why:
-            rec["why_it_fits"] = why
-            rec["why_source"] = "ai"
-            rec["why_chunk_ids"] = cited
-            rec["ai_parts"].append("why_it_fits")
-    rec["placeholders"] = remaining_placeholders(rec["sentence"])
+    out, alog = ai.rewrite_tone(client, model, b.segments[0].text, lang, ctx.tone, b.values, recheck)
+    if out:
+        rec["sentence"] = (out + " " + tail).strip()
+        rec["ai_adjusted"] = True
+        rec["ai_parts"] = ["tone"]
+        rec["placeholders"] = remaining_placeholders(rec["sentence"])
+    else:
+        last = alog[-1] if alog else "no answer"
+        rec["ai_note"] = last.split(": ", 1)[-1].split(" | ")[0]
     return alog
 
 
@@ -305,31 +270,27 @@ def recommend(answers: dict, kb: Knowledge, lib: Library, settings: Settings,
             r["safest"] = r["template_id"] == safest_id
 
     mode, chat_model = "template", None
-    ok, msg = ai_available(settings, client) if use_ai else (False, None)
+    wants_ai = use_ai and ctx.tone in ai.TONES
+    ok, msg = ai_available(settings, client) if wants_ai else (False, None)
     if msg:
-        ctx.note("mode", msg, None)
+        ctx.note("mode", msg.replace("template mode was used", f"the {ctx.tone} rewording was skipped"), None)
     if ok and recs:
         mode, chat_model = "ai", settings.active_model
         if settings.cloud:
-            ctx.note("mode", f"AI via Ollama Cloud ({settings.active_model}): the sentences and rule texts were sent to "
-                             "ollama.com. Comments and other answers stay on this computer.", None)
+            ctx.note("mode", f"AI via Ollama Cloud ({settings.active_model}): the sentences were sent to ollama.com "
+                             "for rewording. Comments and other answers stay on this computer.", None)
         for r in recs:
-            alog = apply_ai(r, built[r["template_id"]], ctx, lib, kb, client, settings.active_model,
-                            settings.translate_unreviewed)
+            alog = apply_ai(r, built[r["template_id"]], ctx, lib, kb, client, settings.active_model)
             ctx.log += alog
-            errors = [l for l in alog if "model error" in l]
-            if errors and not r["ai_adjusted"] and r["why_source"] != "ai":
-                # The model is not usable right now: stop calling it for this ticket.
-                reason = errors[0].split("model error: ", 1)[-1].replace("Chat call failed: ", "")
+            if any("model error" in l for l in alog):
                 ctx.log.append("AI step stopped after a model error; template text used for the remaining proofs")
                 break
-        else:
-            reason = None
-        if not any(r["ai_adjusted"] or r["why_source"] == "ai" for r in recs):
+        if not any(r["ai_adjusted"] for r in recs):
             mode, chat_model = "template", None
-            ctx.notes = [n for n in ctx.notes if not (n["kind"] == "mode" and "AI via Ollama Cloud" in n["text"])]
-            if reason:
-                ctx.note("mode", f"The AI did not answer ({reason}) Template mode was used; the results are complete without AI.", None)
+        notes = [f"proof {i + 1}: {r['ai_note']}" for i, r in enumerate(recs) if r.get("ai_note")]
+        if notes:
+            ctx.note("mode", f"The {ctx.tone} rewording by {settings.active_model} was not used for "
+                             + "; ".join(notes) + ". The template wording is shown there.", None)
 
     if not recs:
         ctx.human_review = True
@@ -446,13 +407,16 @@ def adjust_one(answers: dict, template_id: str, overrides: dict, kb: Knowledge, 
     if errors:
         return {"ok": False, "errors": errors}
     rec = to_recommendation(b, ctx, lib, kb)
+    if ctx.tone not in ai.TONES:
+        return {"ok": True, "recommendation": rec, "mode": "template"}
     ok, msg = ai_available(settings, client)
     if not ok:
-        note = msg or "AI is switched off."
-        if ctx.tone != "factual":
-            note += " Tone changes need the local AI, so the template wording is kept."
+        note = (msg or "AI is switched off.") + " Warmer or shorter wording needs the local AI, so the template wording is kept."
         return {"ok": True, "recommendation": rec, "message": note, "mode": "template"}
-    alog = apply_ai(rec, b, ctx, lib, kb, client, settings.active_model, settings.translate_unreviewed)
+    alog = apply_ai(rec, b, ctx, lib, kb, client, settings.active_model)
+    if not rec["ai_adjusted"]:
+        return {"ok": True, "recommendation": rec, "mode": "template", "log": alog,
+                "message": f"The {ctx.tone} rewording was not used: {rec.get('ai_note', 'no answer')}. Template wording kept."}
     return {"ok": True, "recommendation": rec, "mode": "ai", "log": alog}
 
 

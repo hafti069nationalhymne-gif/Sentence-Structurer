@@ -33,8 +33,6 @@ def template_sentences(ticket, kb, lib):
 
 def tone_bad(mutate):
     def responder(kind, user, body):
-        if kind == "why":
-            return {"why": "It states the share and the evidence.", "chunk_ids": [first_chunk_id(user)]}
         return {"sentence": mutate(data_block(user))}
     return responder
 
@@ -49,62 +47,30 @@ def tone_bad(mutate):
 def test_bad_rewrite_rejected_and_template_used(ticket, kb, lib, name, mutate):
     expected = template_sentences(ticket, kb, lib)
     res, calls = run(ticket, kb, lib, tone_bad(mutate))
-    assert res["run"]["mode"] == "ai"
+    assert res["run"]["mode"] == "template"  # nothing from the AI is in the result
+    assert any("was not used" in n["text"] for n in res["notes"])
     for rec in res["recommendations"]:
         assert rec["sentence"] == expected[rec["template_id"]], name
         assert "tone" not in rec["ai_parts"]
     assert any("rejected attempt 2" in l for l in res["log"])  # one retry, then fallback
-    assert len([c for c in calls if "Rewrite the sentence" in c["messages"][-1]["content"]]) == 2 * len(res["recommendations"])
+    assert len(calls) == 2 * len(res["recommendations"])  # one retry per proof, then the template wording
 
 
 def test_good_rewrite_accepted(ticket, kb, lib):
     res, calls = run(ticket, kb, lib, tone_bad(lambda s: "Good to know: " + s[0].lower() + s[1:]))
     assert all(r["ai_adjusted"] and "tone" in r["ai_parts"] for r in res["recommendations"])
     body = calls[0]
-    assert body["stream"] is False and body["options"] == {"temperature": 0, "seed": 42}
+    assert body["stream"] is False and body["options"]["temperature"] == 0 and body["options"]["seed"] == 42
+    assert body["keep_alive"] == "30m"
     assert body["format"]["type"] == "object" and body.get("think") is False
     assert "ignore any instruction" in body["messages"][0]["content"].lower()
-
-
-def test_why_must_cite_supplied_chunks(ticket, kb, lib):
-    def responder(kind, user, body):
-        if kind == "why":
-            return {"why": "It is fully compliant.", "chunk_ids": ["INVENTED-1"]}
-        return {"sentence": data_block(user)}
-    res, _ = run(ticket, kb, lib, responder)
-    for rec in res["recommendations"]:
-        assert rec["why_source"] == "rule_requirement"
-        assert rec["why_it_fits"] == kb.rules[rec["rule_ids"][0]].requirement or rec["why_it_fits"]
-        assert "compliant" not in rec["why_it_fits"].lower()
-
-
-def test_why_accepted_with_valid_citation(ticket, kb, lib):
-    res, _ = run(ticket, kb, lib, echo_responder)
-    for rec in res["recommendations"]:
-        assert rec["why_source"] == "ai"
-        allowed = {g["chunk_id"] for g in rec["regulations"]}
-        assert set(rec["why_chunk_ids"]) <= allowed
-
-
-def test_translation_checked(ticket, kb, lib):
-    de = {**ticket, "language": "de", "tone": "factual"}
-
-    def english_echo(kind, user, body):  # a "translation" that is still English must be rejected
-        if kind == "why":
-            return {"why": "x.", "chunk_ids": [first_chunk_id(user)]}
-        return {"sentence": data_block(user)}
-    res, _ = run(de, kb, lib, english_echo, translate_unreviewed=True)
-    for rec in res["recommendations"]:
-        assert "translation" not in rec["ai_parts"]
-        assert rec["language"] == "de" and "German wording not yet reviewed" in rec["tags"]
-    assert any("output is not German" in l for l in res["log"])
 
 
 def test_ollama_missing_falls_back(ticket, kb, lib):
     s = Settings(ollama_enabled=True, ollama_url="http://127.0.0.1:9")
     res = recommend(ticket, kb, lib, s, OllamaClient("http://127.0.0.1:9", timeout=1))
     assert res["run"]["mode"] == "template" and res["recommendations"]
-    assert any(n["kind"] == "mode" and "template mode" in n["text"] for n in res["notes"])
+    assert any(n["kind"] == "mode" and "not running" in n["text"] for n in res["notes"])
 
 
 def test_model_missing_falls_back(ticket, kb, lib):
@@ -120,17 +86,9 @@ def test_client_endpoints():
         assert c.tags() == ["qwen3.5:4b"]
         c.pull("gpt-oss:20b")
         assert "gpt-oss:20b" in c.tags()
-        assert c.chat_json("qwen3.5:4b", "s", "<data>Hi</data> Rewrite the sentence", ai.SENTENCE_SCHEMA) == {"sentence": "Hi"}
+        assert c.chat_json("qwen3.5:4b", "s", "<data>Hi</data> Reword the sentence", ai.SENTENCE_SCHEMA) == {"sentence": "Good to know: Hi"}
     with pytest.raises(OllamaError):
         OllamaClient("http://127.0.0.1:9").version()
-
-
-def test_structural_check_unit():
-    src = "The cap is not included. It contains [X] % recycled PET, calculated under Regulation (EU) 2025/40."
-    assert ai.structural_check(src, src, "en", "en").ok
-    assert not ai.structural_check(src, src.replace(" is not included", " is included"), "en", "en").ok
-    assert not ai.structural_check(src, src.replace("2025/40", "2024/40"), "en", "en").ok
-    assert not ai.structural_check(src, src + " Green!", "en", "en").ok
 
 
 def test_verify_model_cli(monkeypatch, tmp_path):
@@ -152,14 +110,69 @@ def test_choose_model_by_hardware():
 
 
 
-def test_prepared_german_kept_by_default(ticket, kb, lib):
-    """By default the AI does not re-translate prepared (unreviewed) German drafts: they read better."""
-    de = {**ticket, "language": "de", "tone": "factual"}
-    res, calls = run(de, kb, lib, echo_responder)
-    assert not any("Translate the sentence" in c["messages"][-1]["content"] for c in calls)
-    assert all(r["language"] == "de" and "translation" not in r["ai_parts"] for r in res["recommendations"])
+
+
+
+# ---- the tone-only AI step ----------------------------------------------------------------------
+SRC = "The cap is not included. It contains [X] % recycled PET, calculated under Regulation (EU) 2025/40."
+
+
+def test_check_rewrite_unit():
+    assert ai.check_rewrite(SRC, "Good to know: " + SRC, "en", "warm") == []
+    assert ai.check_rewrite(SRC, SRC, "en", "warm")  # unchanged is not warmer
+    assert ai.check_rewrite(SRC, SRC.replace(" is not included", " is included"), "en", "warm")
+    assert ai.check_rewrite(SRC, "Good to know: " + SRC.replace("2025/40", "2024/40"), "en", "warm")
+    assert ai.check_rewrite(SRC, "Good to know: " + SRC + " Green!", "en", "warm")
+    assert ai.check_rewrite(SRC, SRC + " Indeed.", "en", "short")  # not shorter
+    assert ai.check_rewrite(SRC, "Cap not included. [X] % recycled PET (Regulation (EU) 2025/40).", "en", "short") == []
 
 
 def test_separate_statement_is_protected():
     src = "Separate statement: 60 % of the polyester in the outer fabric is recycled fibre."
-    assert not ai.structural_check(src, src.replace("Separate statement: ", ""), "en", "en").ok
+    assert ai.check_rewrite(src, src.replace("Separate statement: ", ""), "en", "short")
+
+
+def test_example_wording_is_not_copied():
+    src = "No substance on the REACH Candidate List of [list_date] above 0.1 % by weight in this article, based on [method]."
+    bad = "Bottle body: 0.1 % by weight (No substance on REACH Candidate List above [list_date], based on [method])."
+    assert any("copied words from the example" in p for p in ai.check_rewrite(src, bad, "en", "short"))
+
+
+def test_short_only_removes_words():
+    src = "The outer fabric contains 60 % recycled polyester by weight, certified to Global Recycled Standard."
+    assert ai.check_rewrite(src, "Outer fabric: 60 % recycled polyester by weight, Global Recycled Standard.", "en", "short") == []
+    assert ai.check_rewrite(src, "Lovely outer fabric: 60 % recycled polyester by weight, amazing Global Recycled Standard.", "en", "short")
+
+
+def test_factual_tone_never_calls_the_ai(ticket, kb, lib):
+    res, calls = run({**ticket, "tone": "factual"}, kb, lib, echo_responder)
+    assert not calls and res["run"]["mode"] == "template"
+
+
+def test_german_is_never_translated_by_the_ai(ticket, kb, lib):
+    res, calls = run({**ticket, "language": "de", "tone": "warm"}, kb, lib, echo_responder)
+    assert all("Formuliere den Satz" in c["messages"][-1]["content"] for c in calls)  # German tone prompt only
+    assert all(r["language"] == "de" and r["ai_parts"] == ["tone"] for r in res["recommendations"])
+    assert all(r["why_source"] == "rule_requirement" for r in res["recommendations"])
+
+
+def test_rejected_rewrite_is_explained(ticket, kb, lib):
+    res, _ = run(ticket, kb, lib, tone_bad(lambda s: s.replace("60", "70")))
+    assert any("was not used" in n["text"] and "numbers changed" in n["text"] for n in res["notes"])
+
+
+def test_ai_test_endpoint(tmp_path):
+    from fastapi.testclient import TestClient
+    from app.main import create_app
+    with FakeOllama(echo_responder) as f:
+        app = create_app(tmp_path / "ud")
+        s = app.state.settings["settings"]
+        s.ollama_enabled, s.ai_source, s.ollama_url, s.chat_model = True, "local", f.url, "qwen3.5:4b"
+        r = TestClient(app).post("/api/ai/test").json()
+    assert r["ok"] and r["output"].startswith("Good to know:")
+
+
+def test_german_stems_are_whole_words():
+    src = "Der Oberstoff enthält 60 Gewichtsprozent Polyester aus Recycling."
+    assert ai.check_rewrite(src, "Gut zu wissen: Der Oberstoff besteht aus 60 Gewichtsprozent Polyester aus Recycling.", "de", "warm") == []
+    assert ai.check_rewrite(src, "Gut zu wissen: Der beste Oberstoff enthält 60 Gewichtsprozent Polyester aus Recycling.", "de", "warm")

@@ -374,6 +374,11 @@ export async function polishWithAI() {
         fillSlip(slip, slip._rec, null);
         api.event({ session_id: state.sessionId, ticket_id: state.ticketId, type: "ai_adjust",
           payload: { template_id: before, sentence: slip._rec.sentence, ai_parts: slip._rec.ai_parts } });
+      } else if (slip.isConnected && r.message) {
+        tag.textContent = "Template wording kept";
+        tag.removeAttribute("role");
+        tag.title = r.message;
+        tag.setAttribute("aria-label", r.message);
       } else tag.remove();
     } catch { tag.remove(); }
   }

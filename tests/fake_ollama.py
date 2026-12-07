@@ -72,8 +72,7 @@ class FakeOllama:
                         code, err = fake.fail_models[body["model"]]
                         return self._json(code, {"error": err})
                     user = body["messages"][-1]["content"]
-                    kind = "why" if "why the recommended sentence fits" in user else (
-                        "translate" if "Translate the sentence" in user else "tone")
+                    kind = "short" if ("SHORT" in user or "KURZ" in user) else "warm"
                     content = fake.responder(kind, user, body)
                     return self._json(200, {"message": {"role": "assistant", "content": json.dumps(content)}, "done": True})
                 self._json(404, {"error": "not found"})
@@ -97,8 +96,8 @@ def first_chunk_id(user: str) -> str:
 
 
 def echo_responder(kind, user, body):
-    """Well-behaved model: returns the sentence unchanged and a correct, cited explanation."""
-    if kind == "why":
-        return {"why": "It states the measured share and names the evidence, as the rule requires.",
-                "chunk_ids": [first_chunk_id(user)]}
-    return {"sentence": data_block(user)}
+    """Well-behaved model: a warmer lead-in for "warm", the same words minus the full stop for "short"."""
+    s = data_block(user)
+    if kind == "short":
+        return {"sentence": s.rstrip(".")}
+    return {"sentence": "Good to know: " + s}

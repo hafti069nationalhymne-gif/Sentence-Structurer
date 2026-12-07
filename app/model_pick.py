@@ -1,7 +1,6 @@
 """Choose the Ollama Cloud model for this app from the models the API key can use.
 
-The model only rewrites one short sentence, translates it into German and writes a two-sentence
-explanation as strict JSON. What matters: instruction following, good German, reliable JSON output,
+The model only rewords one short sentence in a warmer or shorter tone, as strict JSON. What matters: instruction following, good German, reliable JSON output,
 speed. Ranking (best first) — Qwen is preferred, as requested by the user of this prototype:
 
     1. Qwen (not coder / vision)    instruction following, strong German, reliable JSON; small and fast
