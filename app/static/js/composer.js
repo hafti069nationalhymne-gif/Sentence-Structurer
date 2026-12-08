@@ -212,7 +212,9 @@ async function adjust(slip, { lang, tone }) {
     slip._rec = { ...r.recommendation, safest: slip._rec.safest };
     fillSlip(slip, slip._rec, reducedMotion() ? null : 0);
     if (r.message) toast(r.message);
-    api.event({ session_id: state.sessionId, ticket_id: state.ticketId, type: lang ? "language" : "tone", payload: { lang, tone } });
+    api.event({ session_id: state.sessionId, ticket_id: state.ticketId, type: lang ? "language" : "tone",
+      payload: { lang, tone, template_id: slip._rec.template_id, sentence: slip._rec.sentence,
+                 ai_adjusted: !!slip._rec.ai_adjusted, model: r.model || null, shown_tone: slip._tone, shown_language: slip._lang } });
   } catch (e) { toast(e.message); }
 }
 
@@ -373,7 +375,8 @@ export async function polishWithAI() {
         slip._rec = { ...r.recommendation, safest: slip._rec.safest };
         fillSlip(slip, slip._rec, null);
         api.event({ session_id: state.sessionId, ticket_id: state.ticketId, type: "ai_adjust",
-          payload: { template_id: before, sentence: slip._rec.sentence, ai_parts: slip._rec.ai_parts } });
+          payload: { template_id: before, sentence: slip._rec.sentence, ai_parts: slip._rec.ai_parts, ai_adjusted: true,
+                     model: r.model || null, shown_tone: slip._tone, shown_language: slip._lang } });
       } else if (slip.isConnected && r.message) {
         tag.textContent = "Template wording kept";
         tag.removeAttribute("role");

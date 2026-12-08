@@ -33,7 +33,7 @@ The first time, a window lists what it will download and asks once:
   In this mode the sentences and the rule texts are sent to ollama.com; reviewer comments and your other answers never
   leave the computer. Keep the file private. Your Ollama account needs usage credits or a plan
   ([ollama.com/plans](https://ollama.com/plans)); without them the launcher shows the reason and the app continues in
-  template mode. If the cloud asks for a plan, the launcher offers to switch to the local Qwen model instead.
+  template mode. If the cloud asks for a plan, the launcher offers to switch to the local model instead.
 
 You can switch between the three later in **Settings > AI** (local model, cloud model; a key can also be saved there).
 For a copy with the cloud option preselected, build `dist/ClaimComposer-cloud.zip` with
@@ -98,3 +98,4 @@ uv run pytest
 - `scripts/build_release.py` writes `dist/ClaimComposer-portable.zip`.
 - `scripts/visual_check.js` takes the screenshots used for the visual check (needs Node and Playwright).
 - Model choice: `docs/MODEL_CHOICE.md`.
+- Full documentation of the prototype (how it works and why): `docs/PROTOTYPE_DOCUMENTATION.md`.

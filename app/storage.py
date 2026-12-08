@@ -125,19 +125,55 @@ class Store:
         out = []
         for r in rows:
             res = json.loads(r["result_json"])
+            mode, model = r["mode"], r["model"]
+            ai_models = [p.get("model") for p in self._shown_wording(r["id"]).values() if p.get("ai_adjusted")]
+            if ai_models:
+                mode, model = "ai", ai_models[0] or model
             out.append({"id": r["id"], "created_at": r["created_at"], "answers": json.loads(r["answers_json"]),
-                        "mode": r["mode"], "model": r["model"], "library_hash": r["library_hash"],
+                        "mode": mode, "model": model, "library_hash": r["library_hash"],
                         "knowledge_hash": r["knowledge_hash"], "n_recommendations": len(res.get("recommendations", [])),
                         "topic_label": res.get("context", {}).get("topic_label")})
         return out
 
+    def _shown_wording(self, ticket_id: int) -> dict[str, dict]:
+        """The last wording shown per proof slip after the ticket was saved (AI rewording or a per-slip change)."""
+        with self._conn() as c:
+            rows = c.execute("SELECT payload_json FROM events WHERE ticket_id = ? AND type IN ('ai_adjust', 'tone', 'language') "
+                             "ORDER BY id", (ticket_id,)).fetchall()
+        out: dict[str, dict] = {}
+        for r in rows:
+            try:
+                p = json.loads(r["payload_json"] or "{}")
+            except json.JSONDecodeError:
+                continue
+            if isinstance(p, dict) and p.get("template_id") and isinstance(p.get("sentence"), str):
+                out[p["template_id"]] = p
+        return out
+
     def ticket(self, ticket_id: int) -> dict | None:
+        """A saved ticket. The proofs carry the wording the user last saw: the server saves the template result at
+        once, and the AI rewording (Tone: Warm / Short) arrives afterwards as events, which are merged in here.
+        The saved template wording is kept as `template_sentence`."""
         with self._conn() as c:
             r = c.execute("SELECT * FROM tickets WHERE id = ?", (ticket_id,)).fetchone()
         if not r:
             return None
+        result, mode, model = json.loads(r["result_json"]), r["mode"], r["model"]
+        shown = self._shown_wording(ticket_id)
+        for rec in result.get("recommendations", []):
+            p = shown.get(rec.get("template_id"))
+            if not p:
+                continue
+            rec.setdefault("template_sentence", rec["sentence"])
+            rec["sentence"] = p["sentence"]
+            rec["ai_adjusted"] = bool(p.get("ai_adjusted"))
+            rec["ai_model"] = p.get("model") if rec["ai_adjusted"] else None
+            rec["shown_tone"], rec["shown_language"] = p.get("shown_tone"), p.get("shown_language")
+        ai_models = [rec["ai_model"] for rec in result.get("recommendations", []) if rec.get("ai_adjusted")]
+        if ai_models:
+            mode, model = "ai", ai_models[0] or model
         return {"id": r["id"], "created_at": r["created_at"], "answers": json.loads(r["answers_json"]),
-                "result": json.loads(r["result_json"]), "mode": r["mode"], "model": r["model"],
+                "result": result, "mode": mode, "model": model,
                 "library_hash": r["library_hash"], "knowledge_hash": r["knowledge_hash"]}
 
     def table(self, name: str) -> list[dict]:
@@ -160,7 +196,8 @@ class Store:
             w = csv.writer(buf)
             w.writerow(["ticket_id", "created_at", "mode", "model", "library_hash", "knowledge_hash", "segment", "audience",
                         "channel", "topic", "scope", "evidence", "language", "rank", "template_id", "specificity",
-                        "ai_adjusted", "sentence", "rule_ids", "review_fits", "review_would_use", "review_comment"])
+                        "ai_adjusted", "sentence", "rule_ids", "review_fits", "review_would_use", "review_comment",
+                        "template_sentence", "ai_model"])
             for t in tickets:
                 a = t["answers"]
                 for i, rec in enumerate(t["result"].get("recommendations", []), 1):
@@ -170,7 +207,8 @@ class Store:
                                 a.get("segment"), a.get("audience"), a.get("channel"), a.get("topic"), a.get("scope"),
                                 a.get("evidence"), a.get("language"), i, rec["template_id"], rec["specificity"],
                                 rec.get("ai_adjusted"), rec["sentence"], " ".join(rec.get("rule_ids", [])),
-                                last.get("fits"), last.get("would_use"), last.get("comment")])
+                                last.get("fits"), last.get("would_use"), last.get("comment"),
+                                rec.get("template_sentence", rec["sentence"]), rec.get("ai_model")])
             return buf.getvalue(), "text/csv", stem + ".csv"
         if fmt == "md":
             lines = ["# ClaimComposer results", "", "Research prototype. Not legal advice. Human review required.", ""]

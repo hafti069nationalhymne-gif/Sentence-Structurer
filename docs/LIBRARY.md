@@ -74,8 +74,8 @@ The engine runs the same checks again on every filled sentence and drops any tha
 1. Optionally run `uv run python scripts/build_library.py draft` and start from a draft line.
 2. Add one JSON line to `library/templates.jsonl`. Reuse placeholder names from the topic's fact fields in
    `questionnaire.json`; add a fact field there if needed.
-3. Write the German text with the same placeholders, and leave `de_reviewed: false`. If `text_de` is empty and the
-   local model is available, the build drafts it (also `de_reviewed: false`).
+3. Write the German text with the same placeholders, and leave `de_reviewed: false`. The build reports any template
+   without a German text. German wording is curated in the library; the app's AI never translates.
 4. Run the build and fix what it reports. Run `uv run pytest`.
 
 ## Approve templates and German wording

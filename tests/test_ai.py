@@ -210,3 +210,38 @@ def test_fixed_label_is_kept_and_not_sent():
         out, _ = ai.rewrite_tone(OllamaClient(f.url), "qwen3.5:4b", src, "en", "warm", {"X": "60"})
     assert out == "Separate statement: Good to know: 60 % of the polyester in the outer fabric is recycled fibre."
     assert seen and not seen[0].startswith("Separate statement")
+
+
+def test_exports_show_the_ai_wording_the_user_saw(tmp_path, kb):
+    """The ticket is saved with the template wording first; the AI rewording arrives later as an event.
+    Exports must show what the user saw, with the template wording and the model kept alongside."""
+    import csv
+    import io
+    from fastapi.testclient import TestClient
+    from app.main import create_app
+    from conftest import segment_with
+
+    answers = {"segment": segment_with(kb, ["TX01", "TX02", "EN03"]), "audience": "consumers", "channel": "label",
+               "topic": "recycled_content", "scope": "part", "part": "outer fabric", "evidence": "third_party_certificate",
+               "use_date": "2026-11-21", "tone": "warm", "facts": {"X": "60", "material": "polyester"}}
+    with FakeOllama(echo_responder) as f:
+        app = create_app(tmp_path / "ud")
+        s = app.state.settings["settings"]
+        s.ollama_enabled, s.ai_source, s.ollama_url, s.chat_model = True, "local", f.url, "qwen3.5:4b"
+        c = TestClient(app)
+        res = c.post("/api/recommend", json={"answers": answers, "use_ai": False}).json()  # what the UI does first
+        rec = res["recommendations"][0]
+        adj = c.post("/api/adjust", json={"answers": answers, "template_id": rec["template_id"], "values": {}}).json()
+        assert adj["mode"] == "ai" and adj["model"] == "qwen3.5:4b"
+        new = adj["recommendation"]["sentence"]
+        c.post("/api/events", json={"ticket_id": res["ticket_id"], "type": "ai_adjust", "payload": {
+            "template_id": rec["template_id"], "sentence": new, "ai_adjusted": True, "model": adj["model"],
+            "shown_tone": "warm", "shown_language": "en"}})
+        t = c.get("/api/export?format=json").json()["tickets"][0]
+        rows = list(csv.DictReader(io.StringIO(c.get("/api/export?format=csv").text)))
+    assert t["mode"] == "ai" and t["model"] == "qwen3.5:4b"
+    r0 = t["result"]["recommendations"][0]
+    assert r0["sentence"] == new != rec["sentence"] and r0["template_sentence"] == rec["sentence"]
+    assert rows[0]["sentence"] == new and rows[0]["template_sentence"] == rec["sentence"]
+    assert rows[0]["ai_model"] == "qwen3.5:4b" and rows[0]["mode"] == "ai"
+    assert rows[1]["template_sentence"] == rows[1]["sentence"] and rows[1]["ai_model"] == ""

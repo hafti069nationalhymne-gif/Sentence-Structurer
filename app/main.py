@@ -106,6 +106,8 @@ def create_app(userdata: Path | None = None, ollama_transport=None) -> FastAPI:
                          client() if s.ollama_enabled else None)
         for line in res.get("log", []):
             log.info("AI %s %s: %s", s.active_model, body.template_id, line)
+        if res.get("mode") == "ai":
+            res["model"] = s.active_model
         return res
 
     @app.post("/api/ai/test")

@@ -39,14 +39,19 @@ own prompts and checks.
 
 **First round, six candidates** (all available in the Ollama library):
 
-| Model | Accepted (of 12) | First try | German (of 6) | Median per rewrite |
-|---|---|---|---|---|
-| `gemma4:e4b` | **10** | 6 | **5** | 18.1 s |
-| `qwen3.5:4b` | 9 | 4 | 4 | 23.2 s |
-| `qwen3:4b-instruct` | 9 | 7 | 4 | 12.4 s |
-| `gemma3:4b` | 7 | 3 | 4 | 21.9 s |
-| `llama3.2:3b` | 6 | 2 | 1 | 14.8 s |
-| `ministral-3:3b` | 4 | 2 | 2 | 15.5 s |
+| Model | Accepted (of 12) | First try | German (of 6) | Median per rewrite | Warm change |
+|---|---|---|---|---|---|
+| `gemma4:e4b` | **10** | 6 | **5** | 18.1 s | 17 % |
+| `qwen3.5:4b` | 9 | 4 | 4 | 23.2 s | 19 % |
+| `qwen3:4b-instruct` | 9 | 7 | 4 | 12.4 s | 4 % |
+| `gemma3:4b` | 7 | 3 | 4 | 21.9 s | 3 % |
+| `llama3.2:3b` | 6 | 2 | 1 | 14.8 s | 8 % |
+| `ministral-3:3b` | 4 | 2 | 2 | 15.5 s | 44 % |
+
+*Warm change*: how much of an accepted Warm rewrite differs from the original after removing a lead-in such as
+"Good to know:" (1 − word-sequence similarity, `difflib`). It shows whether the tone really changed or a friendly
+phrase was only put in front of an unchanged sentence. `ministral-3:3b` scores high because the few rewrites it got
+accepted were loose; most of its answers were rejected.
 
 Reading the outputs mattered as much as the numbers:
 
@@ -60,10 +65,13 @@ Reading the outputs mattered as much as the numbers:
 
 **Final round with all checks in place:**
 
-| Model | Accepted (of 12) | First try | German (of 6) | Median per rewrite | Warm: reworded beyond the lead-in |
+| Model | Accepted (of 12) | First try | German (of 6) | Median per rewrite | Warm change (mean, range) |
 |---|---|---|---|---|---|
-| **`gemma4:e4b`** | 9 | 6 | 5 | 13.5 s | **22 %** (10–40 %) |
-| `qwen3:4b-instruct` | 10 | 8 | 6 | 13.4 s | 4 % (often 0 %) |
+| **`gemma4:e4b`** | 9 | 6 | 5 | 13.5 s | **17 %** (12–28 %) |
+| `qwen3:4b-instruct` | 10 | 8 | 6 | 13.4 s | 5 % (0–14 %) |
+
+The raw results (every input, output, retry and rejection reason) are in `docs/evaluation/benchmark/`;
+`uv run python scripts/analyse_benchmark.py` recomputes all tables in this section from them.
 
 The last column decides it. For "Warm", `qwen3:4b-instruct` mostly put "Good to know:" in front of an unchanged
 sentence, so the tone barely changed (which looks to a user as if the AI did nothing). `gemma4:e4b` really rewrites
