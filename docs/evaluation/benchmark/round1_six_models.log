@@ -1,0 +1,79 @@
+6 sentences x 2 tones per model
+  qwen3:4b-instruct  en warm  OK   12.7s  Good to know: the outer fabric you're seeing contains 60 % recycled polyester by weight, certified to Global R
+  qwen3:4b-instruct  en short OK    9.6s  Outer fabric: 60 % recycled polyester by weight, Global Recycled Standard, GRS-2025-0042
+  qwen3:4b-instruct  de warm  REJ  24.6s  tone: rejected attempt 2: copied words from the example (produkts) | Gut zu wissen: Der Oberstoff Ihres Produk
+  qwen3:4b-instruct  de short OK   10.4s  Oberstoff: 60 Gewichtsprozent Polyester aus Recycling, Global Recycled Standard, Zertifikat GRS-2025-0042.
+  qwen3:4b-instruct  en warm  OK    8.8s  Good to know: the bottle body is designed for material recycling, assessed with a design-for-recycling assessm
+  qwen3:4b-instruct  en short OK   10.6s  bottle body: a design-for-recycling assessment (no PPWR method adopted yet).
+  qwen3:4b-instruct  de warm  OK   12.1s  Gut zu wissen: Der Flaschenkörper ist für das werkstoffliche Recycling gestaltet, bewertet mit eine Bewertung 
+  qwen3:4b-instruct  de short OK   10.4s  Flaschenkörper: für werkstoffliches Recycling gestaltet, bewertet mit eine Bewertung der Recyclingfähigkeit (n
+  qwen3:4b-instruct  en warm  REJ  24.6s  tone: rejected attempt 2: numbers changed (1 2 2020 2030 2040 3 50 90 -> 2020 2030 50 90); dropped 'Scope 1, 2
+  qwen3:4b-instruct  en short OK   24.8s  Net-zero Scope 1, 2 and 3 by 2040: 90 % cut from 2020, interim target 50 % by 2030, permanent carbon removals.
+  qwen3:4b-instruct  de warm  REJ  37.4s  tone: rejected attempt 2: numbers changed (1 2 2 2020 2030 2040 3 50 90 -> 020 1 2 2 2030 2040 3 50 90); dropp
+  qwen3:4b-instruct  de short OK   20.3s  Netto-Null-Ziel für Scope-1-, -2- und -3-Emissionen bis 2040: Emissionen gegenüber 2020 um 90 % senken, Zwisch
+== qwen3:4b-instruct: accepted 9/12 (first try 7), EN 5, DE 4, median 12.4 s, load 3.1 s, short ratio 0.72
+  gemma3:4b          en warm  OK   11.1s  Here is what is inside: the outer fabric contains 60 % recycled polyester by weight, certified to Global Recyc
+  gemma3:4b          en short REJ  17.2s  tone: rejected attempt 2: dropped 'Global Recycled Standard' | Outer fabric: 60 % recycled polyester by weight
+  gemma3:4b          de warm  REJ  23.4s  tone: rejected attempt 2: copied words from the example (produkts) | Sie finden im Oberstoff Ihres Produkts 60
+  gemma3:4b          de short OK   11.0s  Oberstoff: 60 Gewichtsprozent Polyester aus Recycling, Global Recycled Standard, Zertifikat GRS-2025-0042.
+  gemma3:4b          en warm  OK   21.2s  Here is what is inside: the bottle body is designed for material recycling, assessed with a design-for-recycli
+  gemma3:4b          en short OK    7.1s  Bottle body: a design-for-recycling assessment (no PPWR method adopted yet).
+  gemma3:4b          de warm  OK   23.1s  Für das werkstoffliche Recycling gestaltet ist der Flaschenkörper, bewertet mit eine Bewertung der Recyclingfä
+  gemma3:4b          de short OK   18.9s  Flaschenkörper: für das werkstoffliche Recycling gestaltet, bewertet mit eine Bewertung der Recyclingfähigkeit
+  gemma3:4b          en warm  REJ  32.3s  tone: rejected attempt 2: unchanged (not warmer) | Net-zero target for Scope 1, 2 and 3 emissions by 2040: we 
+  gemma3:4b          en short REJ  22.7s  tone: rejected attempt 2: numbers changed (1 2 2020 2030 2040 3 50 90 -> 1 2 2030 2040 3 50); dropped '90'; dr
+  gemma3:4b          de warm  REJ  37.2s  tone: rejected attempt 2: unchanged (not warmer) | Netto-Null-Ziel für Scope-1-, -2- und -3-Emissionen bis 204
+  gemma3:4b          de short OK   34.8s  Netto-Null-Ziel für Scope-1-, -2- und -3-Emissionen bis 2040: Emissionen gegenüber 2020 um 90 % senken, Zwisch
+== gemma3:4b: accepted 7/12 (first try 3), EN 3, DE 4, median 21.9 s, load 3.8 s, short ratio 0.68
+  ministral-3:3b     en warm  OK   10.3s  Here’s what you’ll find in the outer fabric: it’s made up of 60 % recycled polyester by weight, and it meets t
+  ministral-3:3b     en short REJ  12.9s  tone: rejected attempt 2: dropped 'Global Recycled Standard' | Outer fabric: 60 % recycled polyester by weight
+  ministral-3:3b     de warm  OK   16.6s  Ihr Oberstoff besteht zu 60 Gewichtsprozent aus Polyester, das nach Global Recycled Standard mit Zertifikat GR
+  ministral-3:3b     de short OK    8.0s  Oberstoff: 60 Gewichtsprozent Polyester aus Recycling, Global Recycled Standard, Zertifikat GRS-2025-0042.
+  ministral-3:3b     en warm  OK   14.3s  We’ve made sure our bottle body is built to help keep materials in use, and we’ve checked it through a design-
+  ministral-3:3b     en short REJ  10.8s  tone: rejected attempt 2: dropped 'a design-for-recycling assessment (no PPWR method adopted yet)' | Bottle bo
+  ministral-3:3b     de warm  REJ  22.0s  tone: rejected attempt 2: dropped 'eine Bewertung der Recyclingfähigkeit (noch keine PPWR-Methode erlassen)'; 
+  ministral-3:3b     de short REJ  12.6s  tone: rejected attempt 2: dropped 'eine Bewertung der Recyclingfähigkeit (noch keine PPWR-Methode erlassen)'; 
+  ministral-3:3b     en warm  REJ  25.4s  tone: rejected attempt 2: placeholders changed; dropped 'independent verification'; dropped 'Scope 1, 2 and 3'
+  ministral-3:3b     en short REJ  19.9s  tone: rejected attempt 2: placeholders changed; dropped 'interim target'; dropped 'independent verification'; 
+  ministral-3:3b     de warm  REJ  33.1s  tone: rejected attempt 2: numbers changed (1 2 2 2020 2030 2040 3 50 90 -> 1 2 2020 2030 2040 3 50 90) | Unser
+  ministral-3:3b     de short REJ  26.5s  tone: rejected attempt 2: numbers changed (1 2 2 2020 2030 2040 3 50 90 -> 1 2 2020 2030 2040 3 50 90) | Netto
+== ministral-3:3b: accepted 4/12 (first try 2), EN 2, DE 2, median 15.5 s, load 4.0 s, short ratio 0.78
+  llama3.2:3b        en warm  OK    8.0s  Good to know: the outer fabric you are wearing contains 60 % recycled polyester by weight, certified to Global
+  llama3.2:3b        en short OK    5.2s  Outer fabric: 60 % recycled polyester by weight (Global Recycled Standard, GRS-2025-0042)
+  llama3.2:3b        de warm  REJ  15.4s  tone: rejected attempt 2: copied words from the example (enthält, produkts) | Gut zu wissen: Der Oberstoff Ihr
+  llama3.2:3b        de short REJ  14.1s  tone: rejected attempt 2: not shorter than the original | Bestandteil Oberstoff: 60 Gewichtsprozent Polyester 
+  llama3.2:3b        en warm  REJ  12.1s  tone: rejected attempt 2: numbers changed ( -> 2025 30); copied words from the example (consumer, contains, ho
+  llama3.2:3b        en short OK    7.9s  Bottle body: a design-for-recycling assessment (no PPWR method adopted yet), collection and recycling depend o
+  llama3.2:3b        de warm  REJ  16.7s  tone: rejected attempt 2: dropped 'eine Bewertung der Recyclingfähigkeit (noch keine PPWR-Methode erlassen)'; 
+  llama3.2:3b        de short REJ  13.8s  tone: rejected attempt 2: dropped 'eine Bewertung der Recyclingfähigkeit (noch keine PPWR-Methode erlassen)'; 
+  llama3.2:3b        en warm  OK   25.7s  Good to know: our net-zero target for Scope 1, 2 and 3 emissions by 2040 is to cut emissions by 90 % from 2020
+  llama3.2:3b        en short OK   16.9s  Net-zero target for Scope 1, 2 and 3 emissions by 2040: cut emissions by 90 % from 2020 levels, with an interi
+  llama3.2:3b        de warm  REJ  22.7s  tone: rejected attempt 2: numbers changed (1 2 2 2020 2030 2040 3 50 90 -> 2 2020 2030 50 90); dropped 'Scope-
+  llama3.2:3b        de short OK   28.6s  Netto-Null-Ziel für Scope-1-, -2- und -3-Emissionen bis 2040: Wir wollen die Emissionen gegenüber 2020 um 90 %
+== llama3.2:3b: accepted 6/12 (first try 2), EN 5, DE 1, median 14.8 s, load 2.4 s, short ratio 0.84
+  qwen3.5:4b         en warm  OK   26.7s  Good to know: the outer fabric in your product contains 60 % recycled polyester by weight, certified to the Gl
+  qwen3.5:4b         en short OK   11.9s  Outer fabric: 60 % recycled polyester by weight (Global Recycled Standard, GRS-2025-0042).
+  qwen3.5:4b         de warm  OK   30.3s  Gut zu wissen: Der Oberstoff besteht aus 60 Gewichtsprozent Polyester aus Recycling, der nach dem Global Recyc
+  qwen3.5:4b         de short OK   12.5s  Oberstoff: 60 Gewichtsprozent Polyester aus Recycling, Global Recycled Standard, Zertifikat GRS-2025-0042.
+  qwen3.5:4b         en warm  REJ  23.7s  tone: rejected attempt 2: copied words from the example (holding) | Good to know: the bottle body you are hold
+  qwen3.5:4b         en short OK   19.9s  Bottle body: designed for material recycling; a design-for-recycling assessment (no PPWR method adopted yet); 
+  qwen3.5:4b         de warm  REJ  30.1s  tone: rejected attempt 2: dropped 'eine Bewertung der Recyclingfähigkeit (noch keine PPWR-Methode erlassen)' |
+  qwen3.5:4b         de short REJ  22.8s  tone: rejected attempt 2: dropped 'eine Bewertung der Recyclingfähigkeit (noch keine PPWR-Methode erlassen)' |
+  qwen3.5:4b         en warm  OK   19.5s  Good to know: we aim to cut your Scope 1, 2 and 3 emissions by 90 % from 2020 levels by 2040, with an interim 
+  qwen3.5:4b         en short OK   29.6s  Net-zero Scope 1, 2 and 3 by 2040 (90% from 2020; interim target 50% by 2030); permanent removals. Plan and in
+  qwen3.5:4b         de warm  OK   49.0s  Gut zu wissen: Unser Netto-Null-Ziel für Scope-1-, -2- und -3-Emissionen bis 2040 sieht vor, die Emissionen ge
+  qwen3.5:4b         de short OK   21.2s  Netto-Null-Ziel für Scope-1-, -2- und -3 bis 2040: gegenüber 2020 um 90 % senken, Zwischenziel 50 % bis 2030, 
+== qwen3.5:4b: accepted 9/12 (first try 4), EN 5, DE 4, median 23.2 s, load 4.7 s, short ratio 0.73
+  gemma4:e4b         en warm  OK   10.5s  Here is what is inside: your outer fabric includes 60 % recycled polyester by weight, which is certified to Gl
+  gemma4:e4b         en short OK    8.5s  Outer fabric: 60 % recycled polyester by weight (Global Recycled Standard, GRS-2025-0042).
+  gemma4:e4b         de warm  OK   22.1s  Gut zu wissen: Der Oberstoff besteht aus 60 Gewichtsprozent Polyester aus Recycling, zertifiziert nach Global 
+  gemma4:e4b         de short OK    8.8s  Oberstoff: 60 Gewichtsprozent Polyester aus Recycling, Global Recycled Standard, Zertifikat GRS-2025-0042.
+  gemma4:e4b         en warm  OK   13.4s  Here is what we want you to know: we designed the bottle body for material recycling, which we assessed with a
+  gemma4:e4b         en short REJ  17.2s  tone: rejected attempt 2: dropped 'a design-for-recycling assessment (no PPWR method adopted yet)' | Bottle bo
+  gemma4:e4b         de warm  REJ  29.5s  tone: rejected attempt 2: dropped 'eine Bewertung der Recyclingfähigkeit (noch keine PPWR-Methode erlassen)' |
+  gemma4:e4b         de short OK   22.5s  Flaschenkörper: für werkstoffliches Recycling gestaltet, eine Bewertung der Recyclingfähigkeit (noch keine PPW
+  gemma4:e4b         en warm  OK   18.6s  Here is what we're doing: we aim to cut our Scope 1, 2 and 3 emissions by 90 % from 2020 levels by 2040, with 
+  gemma4:e4b         en short OK   32.8s  Scope 1, 2 and 3 net-zero target by 2040: 90 % cut from 2020 levels; interim target 50 % by 2030; residual emi
+  gemma4:e4b         de warm  OK   42.9s  Gut zu wissen: Wir streben ein Netto-Null-Ziel für Scope-1-, -2- und -3-Emissionen bis 2040 an, indem wir die 
+  gemma4:e4b         de short OK   17.7s  Netto-Null-Ziel Scope-1-, -2- und -3-Emissionen bis 2040: 90 % Senkung gegenüber 2020, Zwischenziel 50 % bis 2
+== gemma4:e4b: accepted 10/12 (first try 6), EN 5, DE 5, median 18.1 s, load 11.2 s, short ratio 0.75

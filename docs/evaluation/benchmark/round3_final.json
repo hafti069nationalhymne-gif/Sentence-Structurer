@@ -1,0 +1,350 @@
+[
+ {
+  "model": "gemma4:e4b",
+  "load_seconds": 8.0,
+  "n": 12,
+  "accepted": 9,
+  "first_try": 6,
+  "accepted_en": 4,
+  "accepted_de": 5,
+  "median_seconds": 13.5,
+  "short_length_ratio": 0.8,
+  "rows": [
+   {
+    "case": "textile recycled content",
+    "lang": "en",
+    "tone": "warm",
+    "source": "The outer fabric contains 60 % recycled polyester by weight, certified to Global Recycled Standard, certificate GRS-2025-0042.",
+    "output": "Here is what is inside: your outer fabric includes 60 % recycled polyester by weight, which is certified to Global Recycled Standard, certificate GRS-2025-0042.",
+    "accepted": true,
+    "first_try": true,
+    "seconds": 10.8,
+    "log": [
+     "tone: accepted on attempt 1"
+    ]
+   },
+   {
+    "case": "textile recycled content",
+    "lang": "en",
+    "tone": "short",
+    "source": "The outer fabric contains 60 % recycled polyester by weight, certified to Global Recycled Standard, certificate GRS-2025-0042.",
+    "output": "Outer fabric: 60 % recycled polyester by weight (Global Recycled Standard, GRS-2025-0042).",
+    "accepted": true,
+    "first_try": true,
+    "seconds": 7.6,
+    "log": [
+     "tone: accepted on attempt 1"
+    ]
+   },
+   {
+    "case": "textile recycled content",
+    "lang": "de",
+    "tone": "warm",
+    "source": "Bestandteil Oberstoff: 60 Gewichtsprozent Polyester aus Recycling, zertifiziert nach Global Recycled Standard, Zertifikat GRS-2025-0042.",
+    "output": "Gut zu wissen: Der Oberstoff Ihres Produkts besteht aus 60 Gewichtsprozent Polyester aus Recycling, zertifiziert nach Global Recycled Standard, Zertifikat GRS-2025-0042.",
+    "accepted": true,
+    "first_try": true,
+    "seconds": 10.3,
+    "log": [
+     "tone: accepted on attempt 1"
+    ]
+   },
+   {
+    "case": "textile recycled content",
+    "lang": "de",
+    "tone": "short",
+    "source": "Bestandteil Oberstoff: 60 Gewichtsprozent Polyester aus Recycling, zertifiziert nach Global Recycled Standard, Zertifikat GRS-2025-0042.",
+    "output": "Oberstoff: 60 Gewichtsprozent Polyester aus Recycling, Global Recycled Standard, Zertifikat GRS-2025-0042.",
+    "accepted": true,
+    "first_try": true,
+    "seconds": 8.2,
+    "log": [
+     "tone: accepted on attempt 1"
+    ]
+   },
+   {
+    "case": "packaging recyclability",
+    "lang": "en",
+    "tone": "warm",
+    "source": "The bottle body is designed for material recycling, assessed with a design-for-recycling assessment (no PPWR method adopted yet). Collection and recycling depend on local facilities.",
+    "output": "Here is what we want you to know: we designed the bottle body for material recycling, which we assessed with a design-for-recycling assessment (no PPWR method adopted yet); remember that collection and recycling depend on your local facilities.",
+    "accepted": true,
+    "first_try": true,
+    "seconds": 12.5,
+    "log": [
+     "tone: accepted on attempt 1"
+    ]
+   },
+   {
+    "case": "packaging recyclability",
+    "lang": "en",
+    "tone": "short",
+    "source": "The bottle body is designed for material recycling, assessed with a design-for-recycling assessment (no PPWR method adopted yet). Collection and recycling depend on local facilities.",
+    "output": null,
+    "accepted": false,
+    "first_try": false,
+    "seconds": 14.1,
+    "log": [
+     "tone: rejected attempt 1: dropped 'a design-for-recycling assessment (no PPWR method adopted yet)'; dropped content (material) | Bottle body: design-for-recycling assessment (no PPWR method adopted yet). Collection/recycling depend on local facilities.",
+     "tone: rejected attempt 2: dropped 'a design-for-recycling assessment (no PPWR method adopted yet)'; dropped content (collection, material) | Bottle body: design-for-recycling assessment (no PPWR method adopted yet). Recycling depends on local facilities."
+    ]
+   },
+   {
+    "case": "packaging recyclability",
+    "lang": "de",
+    "tone": "warm",
+    "source": "Bestandteil Flaschenkörper: für das werkstoffliche Recycling gestaltet, bewertet mit einer Bewertung der Recyclingfähigkeit (noch keine PPWR-Methode erlassen). Sammlung und Recycling hängen von den örtlichen Einrichtungen ab.",
+    "output": "Gut zu wissen: Der Flaschenkörper ist für das werkstoffliche Recycling gestaltet und wurde mit einer Bewertung der Recyclingfähigkeit (noch keine PPWR-Methode erlassen) bewertet. Die Sammlung und das Recycling hängen von den örtlichen Einrichtungen ab.",
+    "accepted": true,
+    "first_try": true,
+    "seconds": 12.9,
+    "log": [
+     "tone: accepted on attempt 1"
+    ]
+   },
+   {
+    "case": "packaging recyclability",
+    "lang": "de",
+    "tone": "short",
+    "source": "Bestandteil Flaschenkörper: für das werkstoffliche Recycling gestaltet, bewertet mit einer Bewertung der Recyclingfähigkeit (noch keine PPWR-Methode erlassen). Sammlung und Recycling hängen von den örtlichen Einrichtungen ab.",
+    "output": "Flaschenkörper: für werkstoffliches Recycling gestaltet, bewertet mit einer Bewertung der Recyclingfähigkeit (noch keine PPWR-Methode erlassen). Sammlung und Recycling hängen von örtlichen Einrichtungen ab.",
+    "accepted": true,
+    "first_try": false,
+    "seconds": 20.1,
+    "log": [
+     "tone: rejected attempt 1: dropped 'einer Bewertung der Recyclingfähigkeit (noch keine PPWR-Methode erlassen)'; dropped content (hängen); added new words (abhängig, werkstoffliches); a short version only removes words | Flaschenkörper: für werkstoffliches Recycling gestaltet, Bewertung der Recyclingfähigkeit (noch keine PPWR-Methode erlassen). Sammlung/Recycling abhängig von ör",
+     "tone: accepted on attempt 2"
+    ]
+   },
+   {
+    "case": "company net-zero target",
+    "lang": "en",
+    "tone": "warm",
+    "source": "Net-zero target for Scope 1, 2 and 3 emissions by 2040: we aim to cut emissions by 90 % from 2020 levels, with an interim target of 50 % by 2030, and to neutralise residual emissions through permanent carbon removals. Implementation plan and independent verification: [URL].",
+    "output": "Here is what we are doing: we aim to cut our Scope 1, 2 and 3 emissions by 90 % from 2020 levels by 2040, with an interim target of 50 % by 2030, and we will neutralise residual emissions through permanent carbon removals. You can find our implementation plan and independent verification at [URL].",
+    "accepted": true,
+    "first_try": false,
+    "seconds": 33.8,
+    "log": [
+     "tone: rejected attempt 1: dropped content (residual) | Here is what we're doing: we aim to cut our Scope 1, 2 and 3 emissions by 90 % from 2020 levels by 2040, with an interim target of 50 % by 2030, and we will neu",
+     "tone: accepted on attempt 2"
+    ]
+   },
+   {
+    "case": "company net-zero target",
+    "lang": "en",
+    "tone": "short",
+    "source": "Net-zero target for Scope 1, 2 and 3 emissions by 2040: we aim to cut emissions by 90 % from 2020 levels, with an interim target of 50 % by 2030, and to neutralise residual emissions through permanent carbon removals. Implementation plan and independent verification: [URL].",
+    "output": null,
+    "accepted": false,
+    "first_try": false,
+    "seconds": 31.4,
+    "log": [
+     "tone: rejected attempt 1: dropped 'independent verification'; dropped content (carbon, independent, permanent, removals) | Scope 1, 2 and 3 net-zero target by 2040: 90 % cut from 2020 levels; interim target 50 % by 2030; residual emissions neutralised. Plan/verification: [URL].",
+     "tone: rejected attempt 2: dropped 'independent verification'; dropped content (independent) | Scope 1, 2 and 3 net-zero target by 2040: 90 % cut from 2020 levels; interim target 50 % by 2030; residual emissions neutralised via permanent carbon removals. "
+    ]
+   },
+   {
+    "case": "company net-zero target",
+    "lang": "de",
+    "tone": "warm",
+    "source": "Netto-Null-Ziel für Scope-1-, -2- und -3-Emissionen bis 2040: Wir wollen die Emissionen gegenüber 2020 um 90 % senken, mit einem Zwischenziel von 50 % bis 2030, und verbleibende Emissionen durch dauerhafte CO2-Entnahmen neutralisieren. Umsetzungsplan und unabhängige Überprüfung: [URL].",
+    "output": "Gut zu wissen: Wir streben ein Netto-Null-Ziel für Scope-1-, -2- und -3-Emissionen bis 2040 an, indem wir die Emissionen gegenüber 2020 um 90 % senken, mit einem Zwischenziel von 50 % bis 2030, und verbleibende Emissionen durch dauerhafte CO2-Entnahmen neutralisieren. Unser Umsetzungsplan und die unabhängige Überprüfung finden Sie unter [URL].",
+    "accepted": true,
+    "first_try": false,
+    "seconds": 41.7,
+    "log": [
+     "tone: rejected attempt 1: numbers changed (1 2 2 2020 2030 2040 3 50 90 -> 2 2020 2030 2040 50 90); dropped 'Scope-1-, -2- und -3'; dropped content (netto, scope) | Wir streben an, die Emissionen gegenüber 2020 um 90 % bis 2040 zu senken, mit einem Zwischenziel von 50 % bis 2030, und verbleibende Emissionen durch dauerhafte",
+     "tone: accepted on attempt 2"
+    ]
+   },
+   {
+    "case": "company net-zero target",
+    "lang": "de",
+    "tone": "short",
+    "source": "Netto-Null-Ziel für Scope-1-, -2- und -3-Emissionen bis 2040: Wir wollen die Emissionen gegenüber 2020 um 90 % senken, mit einem Zwischenziel von 50 % bis 2030, und verbleibende Emissionen durch dauerhafte CO2-Entnahmen neutralisieren. Umsetzungsplan und unabhängige Überprüfung: [URL].",
+    "output": null,
+    "accepted": false,
+    "first_try": false,
+    "seconds": 35.3,
+    "log": [
+     "tone: rejected attempt 1: dropped content (dauerhafte, senken) | Netto-Null-Ziel Scope-1-, -2- und -3-Emissionen bis 2040: 90 % Senkung gegenüber 2020, Zwischenziel 50 % bis 2030; verbleibende Emissionen durch CO2-Entnahmen n",
+     "tone: rejected attempt 2: dropped content (verbleibende) | Netto-Null-Ziel Scope-1-, -2- und -3-Emissionen bis 2040: Emissionen gegenüber 2020 um 90 % senken, Zwischenziel 50 % bis 2030, Restemissionen durch dauerhafte "
+    ]
+   }
+  ]
+ },
+ {
+  "model": "qwen3:4b-instruct",
+  "load_seconds": 3.3,
+  "n": 12,
+  "accepted": 10,
+  "first_try": 8,
+  "accepted_en": 4,
+  "accepted_de": 6,
+  "median_seconds": 13.4,
+  "short_length_ratio": 0.84,
+  "rows": [
+   {
+    "case": "textile recycled content",
+    "lang": "en",
+    "tone": "warm",
+    "source": "The outer fabric contains 60 % recycled polyester by weight, certified to Global Recycled Standard, certificate GRS-2025-0042.",
+    "output": "Good to know: the outer fabric you're seeing contains 60 % recycled polyester by weight, certified to Global Recycled Standard, certificate GRS-2025-0042.",
+    "accepted": true,
+    "first_try": true,
+    "seconds": 11.8,
+    "log": [
+     "tone: accepted on attempt 1"
+    ]
+   },
+   {
+    "case": "textile recycled content",
+    "lang": "en",
+    "tone": "short",
+    "source": "The outer fabric contains 60 % recycled polyester by weight, certified to Global Recycled Standard, certificate GRS-2025-0042.",
+    "output": "Outer fabric: 60 % recycled polyester by weight, Global Recycled Standard, GRS-2025-0042",
+    "accepted": true,
+    "first_try": true,
+    "seconds": 9.3,
+    "log": [
+     "tone: accepted on attempt 1"
+    ]
+   },
+   {
+    "case": "textile recycled content",
+    "lang": "de",
+    "tone": "warm",
+    "source": "Bestandteil Oberstoff: 60 Gewichtsprozent Polyester aus Recycling, zertifiziert nach Global Recycled Standard, Zertifikat GRS-2025-0042.",
+    "output": "Gut zu wissen: Der Oberstoff Ihres Produkts enthält 60 Gewichtsprozent Polyester aus Recycling, zertifiziert nach Global Recycled Standard, Zertifikat GRS-2025-0042.",
+    "accepted": true,
+    "first_try": true,
+    "seconds": 14.0,
+    "log": [
+     "tone: accepted on attempt 1"
+    ]
+   },
+   {
+    "case": "textile recycled content",
+    "lang": "de",
+    "tone": "short",
+    "source": "Bestandteil Oberstoff: 60 Gewichtsprozent Polyester aus Recycling, zertifiziert nach Global Recycled Standard, Zertifikat GRS-2025-0042.",
+    "output": "Oberstoff: 60 Gewichtsprozent Polyester aus Recycling, Global Recycled Standard, Zertifikat GRS-2025-0042.",
+    "accepted": true,
+    "first_try": true,
+    "seconds": 10.4,
+    "log": [
+     "tone: accepted on attempt 1"
+    ]
+   },
+   {
+    "case": "packaging recyclability",
+    "lang": "en",
+    "tone": "warm",
+    "source": "The bottle body is designed for material recycling, assessed with a design-for-recycling assessment (no PPWR method adopted yet). Collection and recycling depend on local facilities.",
+    "output": "Good to know: the bottle body is designed for material recycling, assessed with a design-for-recycling assessment (no PPWR method adopted yet). Collection and recycling depend on local facilities.",
+    "accepted": true,
+    "first_try": true,
+    "seconds": 8.8,
+    "log": [
+     "tone: accepted on attempt 1"
+    ]
+   },
+   {
+    "case": "packaging recyclability",
+    "lang": "en",
+    "tone": "short",
+    "source": "The bottle body is designed for material recycling, assessed with a design-for-recycling assessment (no PPWR method adopted yet). Collection and recycling depend on local facilities.",
+    "output": "Bottle body: designed for material recycling, a design-for-recycling assessment (no PPWR method adopted yet). Collection and recycling depend on local facilities.",
+    "accepted": true,
+    "first_try": false,
+    "seconds": 12.8,
+    "log": [
+     "tone: rejected attempt 1: dropped 'a design-for-recycling assessment (no PPWR method adopted yet)'; dropped content (material) | Bottle body: design-for-recycling assessment (no PPWR method adopted yet). Collection and recycling depend on local facilities.",
+     "tone: accepted on attempt 2"
+    ]
+   },
+   {
+    "case": "packaging recyclability",
+    "lang": "de",
+    "tone": "warm",
+    "source": "Bestandteil Flaschenkörper: für das werkstoffliche Recycling gestaltet, bewertet mit einer Bewertung der Recyclingfähigkeit (noch keine PPWR-Methode erlassen). Sammlung und Recycling hängen von den örtlichen Einrichtungen ab.",
+    "output": "Gut zu wissen: Der Flaschenkörper ist für das werkstoffliche Recycling gestaltet, bewertet mit einer Bewertung der Recyclingfähigkeit (noch keine PPWR-Methode erlassen). Sammlung und Recycling hängen von den örtlichen Einrichtungen ab.",
+    "accepted": true,
+    "first_try": true,
+    "seconds": 14.3,
+    "log": [
+     "tone: accepted on attempt 1"
+    ]
+   },
+   {
+    "case": "packaging recyclability",
+    "lang": "de",
+    "tone": "short",
+    "source": "Bestandteil Flaschenkörper: für das werkstoffliche Recycling gestaltet, bewertet mit einer Bewertung der Recyclingfähigkeit (noch keine PPWR-Methode erlassen). Sammlung und Recycling hängen von den örtlichen Einrichtungen ab.",
+    "output": "Flaschenkörper: für werkstoffliches Recycling gestaltet, bewertet mit einer Bewertung der Recyclingfähigkeit (noch keine PPWR-Methode erlassen). Sammlung und Recycling hängen von den örtlichen Einrichtungen ab.",
+    "accepted": true,
+    "first_try": true,
+    "seconds": 12.1,
+    "log": [
+     "tone: accepted on attempt 1"
+    ]
+   },
+   {
+    "case": "company net-zero target",
+    "lang": "en",
+    "tone": "warm",
+    "source": "Net-zero target for Scope 1, 2 and 3 emissions by 2040: we aim to cut emissions by 90 % from 2020 levels, with an interim target of 50 % by 2030, and to neutralise residual emissions through permanent carbon removals. Implementation plan and independent verification: [URL].",
+    "output": null,
+    "accepted": false,
+    "first_try": false,
+    "seconds": 25.5,
+    "log": [
+     "tone: rejected attempt 1: numbers changed (1 2 2020 2030 2040 3 50 90 -> 2020 2030 50 90); dropped 'Scope 1, 2 and 3'; dropped '2040'; dropped content (scope) | Good to know: we aim to cut emissions by 90 % from 2020 levels, with an interim target of 50 % by 2030, and to neutralise residual emissions through permanent c",
+     "tone: rejected attempt 2: numbers changed (1 2 2020 2030 2040 3 50 90 -> 2020 2030 50 90); dropped 'Scope 1, 2 and 3'; dropped '2040'; dropped content (scope) | Good to know: we aim to cut emissions by 90 % from 2020 levels, with an interim target of 50 % by 2030, and to neutralise residual emissions through permanent c"
+    ]
+   },
+   {
+    "case": "company net-zero target",
+    "lang": "en",
+    "tone": "short",
+    "source": "Net-zero target for Scope 1, 2 and 3 emissions by 2040: we aim to cut emissions by 90 % from 2020 levels, with an interim target of 50 % by 2030, and to neutralise residual emissions through permanent carbon removals. Implementation plan and independent verification: [URL].",
+    "output": null,
+    "accepted": false,
+    "first_try": false,
+    "seconds": 21.7,
+    "log": [
+     "tone: rejected attempt 1: dropped 'interim target'; dropped content (emissions, target) | Net-zero Scope 1, 2 and 3 by 2040: 90 % cut from 2020, 50 % interim by 2030, residual neutralised by permanent carbon removals. Implementation plan and independ",
+     "tone: rejected attempt 2: numbers changed (1 2 2020 2030 2040 3 50 90 -> 2020 2030 2040 50 90); dropped 'Scope 1, 2 and 3'; dropped content (carbon, emissions, neutralise, permanent, removals, residual, scope) | Net-zero target: 90 % cut from 2020, interim target 50 % by 2030, 2040; independent verification: [URL]"
+    ]
+   },
+   {
+    "case": "company net-zero target",
+    "lang": "de",
+    "tone": "warm",
+    "source": "Netto-Null-Ziel für Scope-1-, -2- und -3-Emissionen bis 2040: Wir wollen die Emissionen gegenüber 2020 um 90 % senken, mit einem Zwischenziel von 50 % bis 2030, und verbleibende Emissionen durch dauerhafte CO2-Entnahmen neutralisieren. Umsetzungsplan und unabhängige Überprüfung: [URL].",
+    "output": "Gut zu wissen: Netto-Null-Ziel für Scope-1-, -2- und -3-Emissionen bis 2040: Wir wollen die Emissionen gegenüber 2020 um 90 % senken, mit einem Zwischenziel von 50 % bis 2030, und verbleibende Emissionen durch dauerhafte CO2-Entnahmen neutralisieren. Umsetzungsplan und unabhängige Überprüfung: [URL].",
+    "accepted": true,
+    "first_try": false,
+    "seconds": 39.7,
+    "log": [
+     "tone: rejected attempt 1: numbers changed (1 2 2 2020 2030 2040 3 50 90 -> 2 2020 2030 50 90); dropped 'Scope-1-, -2- und -3'; dropped '2040'; dropped content (netto, scope) | Gut zu wissen: Wir wollen die Emissionen gegenüber 2020 um 90 % senken, mit einem Zwischenziel von 50 % bis 2030, und verbleibende Emissionen durch dauerhafte C",
+     "tone: accepted on attempt 2"
+    ]
+   },
+   {
+    "case": "company net-zero target",
+    "lang": "de",
+    "tone": "short",
+    "source": "Netto-Null-Ziel für Scope-1-, -2- und -3-Emissionen bis 2040: Wir wollen die Emissionen gegenüber 2020 um 90 % senken, mit einem Zwischenziel von 50 % bis 2030, und verbleibende Emissionen durch dauerhafte CO2-Entnahmen neutralisieren. Umsetzungsplan und unabhängige Überprüfung: [URL].",
+    "output": "Netto-Null-Ziel für Scope-1-, -2- und -3-Emissionen bis 2040: Emissionen gegenüber 2020 um 90 % senken, Zwischenziel 50 % bis 2030, verbleibende Emissionen durch dauerhafte CO2-Entnahmen neutralisieren. Umsetzungsplan und unabhängige Überprüfung: [URL].",
+    "accepted": true,
+    "first_try": true,
+    "seconds": 20.0,
+    "log": [
+     "tone: accepted on attempt 1"
+    ]
+   }
+  ]
+ }
+]

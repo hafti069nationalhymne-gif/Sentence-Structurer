@@ -1,0 +1,27 @@
+6 sentences x 2 tones per model
+  gemma4:e4b         en warm  OK   10.8s  Here is what is inside: your outer fabric includes 60 % recycled polyester by weight, which is certified to Gl
+  gemma4:e4b         en short OK    7.6s  Outer fabric: 60 % recycled polyester by weight (Global Recycled Standard, GRS-2025-0042).
+  gemma4:e4b         de warm  OK   10.3s  Gut zu wissen: Der Oberstoff Ihres Produkts besteht aus 60 Gewichtsprozent Polyester aus Recycling, zertifizie
+  gemma4:e4b         de short OK    8.2s  Oberstoff: 60 Gewichtsprozent Polyester aus Recycling, Global Recycled Standard, Zertifikat GRS-2025-0042.
+  gemma4:e4b         en warm  OK   12.5s  Here is what we want you to know: we designed the bottle body for material recycling, which we assessed with a
+  gemma4:e4b         en short REJ  14.1s  tone: rejected attempt 2: dropped 'a design-for-recycling assessment (no PPWR method adopted yet)'; dropped co
+  gemma4:e4b         de warm  OK   12.9s  Gut zu wissen: Der Flaschenkörper ist für das werkstoffliche Recycling gestaltet und wurde mit einer Bewertung
+  gemma4:e4b         de short OK   20.1s  Flaschenkörper: für werkstoffliches Recycling gestaltet, bewertet mit einer Bewertung der Recyclingfähigkeit (
+  gemma4:e4b         en warm  OK   33.8s  Here is what we are doing: we aim to cut our Scope 1, 2 and 3 emissions by 90 % from 2020 levels by 2040, with
+  gemma4:e4b         en short REJ  31.4s  tone: rejected attempt 2: dropped 'independent verification'; dropped content (independent) | Scope 1, 2 and 3
+  gemma4:e4b         de warm  OK   41.7s  Gut zu wissen: Wir streben ein Netto-Null-Ziel für Scope-1-, -2- und -3-Emissionen bis 2040 an, indem wir die 
+  gemma4:e4b         de short REJ  35.3s  tone: rejected attempt 2: dropped content (verbleibende) | Netto-Null-Ziel Scope-1-, -2- und -3-Emissionen bis
+== gemma4:e4b: accepted 9/12 (first try 6), EN 4, DE 5, median 13.5 s, load 8.0 s, short ratio 0.8
+  qwen3:4b-instruct  en warm  OK   11.8s  Good to know: the outer fabric you're seeing contains 60 % recycled polyester by weight, certified to Global R
+  qwen3:4b-instruct  en short OK    9.3s  Outer fabric: 60 % recycled polyester by weight, Global Recycled Standard, GRS-2025-0042
+  qwen3:4b-instruct  de warm  OK   14.0s  Gut zu wissen: Der Oberstoff Ihres Produkts enthält 60 Gewichtsprozent Polyester aus Recycling, zertifiziert n
+  qwen3:4b-instruct  de short OK   10.4s  Oberstoff: 60 Gewichtsprozent Polyester aus Recycling, Global Recycled Standard, Zertifikat GRS-2025-0042.
+  qwen3:4b-instruct  en warm  OK    8.8s  Good to know: the bottle body is designed for material recycling, assessed with a design-for-recycling assessm
+  qwen3:4b-instruct  en short OK   12.8s  Bottle body: designed for material recycling, a design-for-recycling assessment (no PPWR method adopted yet). 
+  qwen3:4b-instruct  de warm  OK   14.3s  Gut zu wissen: Der Flaschenkörper ist für das werkstoffliche Recycling gestaltet, bewertet mit einer Bewertung
+  qwen3:4b-instruct  de short OK   12.1s  Flaschenkörper: für werkstoffliches Recycling gestaltet, bewertet mit einer Bewertung der Recyclingfähigkeit (
+  qwen3:4b-instruct  en warm  REJ  25.5s  tone: rejected attempt 2: numbers changed (1 2 2020 2030 2040 3 50 90 -> 2020 2030 50 90); dropped 'Scope 1, 2
+  qwen3:4b-instruct  en short REJ  21.7s  tone: rejected attempt 2: numbers changed (1 2 2020 2030 2040 3 50 90 -> 2020 2030 2040 50 90); dropped 'Scope
+  qwen3:4b-instruct  de warm  OK   39.7s  Gut zu wissen: Netto-Null-Ziel für Scope-1-, -2- und -3-Emissionen bis 2040: Wir wollen die Emissionen gegenüb
+  qwen3:4b-instruct  de short OK   20.0s  Netto-Null-Ziel für Scope-1-, -2- und -3-Emissionen bis 2040: Emissionen gegenüber 2020 um 90 % senken, Zwisch
+== qwen3:4b-instruct: accepted 10/12 (first try 8), EN 4, DE 6, median 13.4 s, load 3.3 s, short ratio 0.84

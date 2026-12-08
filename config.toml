@@ -1,0 +1,29 @@
+# ClaimComposer settings. Changes made in the settings panel are stored in
+# userdata/settings.json and take precedence over this file.
+
+[server]
+# The server always binds to 127.0.0.1. Other hosts are ignored on purpose.
+host = "127.0.0.1"
+# 0 = pick a free port automatically.
+port = 0
+
+[ollama]
+# Optional local AI. Its only job: reword a finished sentence warmer or shorter (Tone: Warm / Short).
+enabled = true
+# "local": Ollama on this computer (the model is downloaded once).
+# "cloud": Ollama Cloud at https://ollama.com with an API key (nothing is downloaded).
+#          Put the key into OLLAMA_API_KEY.txt in the ClaimComposer folder (or the OLLAMA_API_KEY
+#          environment variable). Never put the key in this file.
+source = "local"
+# "auto": ClaimComposer picks the best-fitting model your key can use (see docs/MODEL_CHOICE.md).
+cloud_model = "auto"
+url = "http://127.0.0.1:11434"
+# Local model, chosen by benchmark and hardware during setup (gemma4:e4b, or qwen3:4b-instruct with < 12 GB RAM);
+# see docs/MODEL_CHOICE.md.
+chat_model = "gemma4:e4b"
+chat_model_large = "gemma4:e4b"
+timeout_s = 180
+
+[app]
+review_mode = false
+usability_mode = false

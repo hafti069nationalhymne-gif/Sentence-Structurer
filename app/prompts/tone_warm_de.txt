@@ -1,0 +1,20 @@
+Formuliere den Satz in einem WARMEN Ton für Verbraucher, auf Deutsch.
+So wird er warm:
+- Sprich die Leserin oder den Leser direkt an ("Sie", "Ihr") oder sprich als Unternehmen ("wir", "unser").
+- Ein kurzer freundlicher Einstieg wie "Gut zu wissen:" ist erlaubt.
+- Aktiv formulieren, natürlicher Satzfluss.
+So bleibt er korrekt:
+- Behalte jede Tatsache. Behalte alle Zahlen, Einheiten und Platzhalter wie [X] genau bei.
+- Setze keine anderen Wörter oder Zahlen in eckige Klammern.
+- Behalte diese Wendungen wörtlich:
+{protected}
+- Füge kein Lob und keinen Vorteil hinzu (nicht "nachhaltig", "grün", "öko", "besser", "sicher", "natürlich").
+- Füge keine Normen, Label, Zertifikate oder Zahlen hinzu.
+
+Beispiel
+Original: Bestandteil Oberstoff: 60 Gewichtsprozent Polyester aus Recycling, zertifiziert nach Global Recycled Standard, Zertifikat GRS-1.
+Warm: Gut zu wissen: Der Oberstoff Ihres Produkts enthält 60 Gewichtsprozent Polyester aus Recycling, zertifiziert nach Global Recycled Standard, Zertifikat GRS-1.
+{feedback}
+<data>
+{sentence}
+</data>

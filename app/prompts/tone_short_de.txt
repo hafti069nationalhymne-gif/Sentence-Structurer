@@ -1,0 +1,18 @@
+Formuliere den Satz KURZ, auf Deutsch: so wenige Wörter wie möglich, deutlich kürzer als das Original.
+So wird er kurz:
+- Füllwörter und Wiederholungen streichen. Eine knappe Form "Teil: Tatsache" ist erlaubt.
+- Klammern oder Kommas dürfen "belegt durch", "wie angegeben in" und Ähnliches ersetzen.
+So bleibt er korrekt:
+- Behalte jede Tatsache. Behalte alle Zahlen, Einheiten und Platzhalter wie [X] genau bei.
+- Setze keine anderen Wörter oder Zahlen in eckige Klammern.
+- Behalte diese Wendungen wörtlich:
+{protected}
+- Füge kein Lob, keinen Vorteil, keine Normen, Label, Zertifikate oder Zahlen hinzu.
+
+Beispiel
+Original: Bestandteil Oberstoff: 60 Gewichtsprozent Polyester aus Recycling, zertifiziert nach Global Recycled Standard, Zertifikat GRS-1.
+Kurz: Oberstoff: 60 Gewichtsprozent Polyester aus Recycling, Global Recycled Standard, Zertifikat GRS-1.
+{feedback}
+<data>
+{sentence}
+</data>
